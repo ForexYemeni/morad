@@ -59,3 +59,8 @@ Route::middleware(['auth', 'active'])->prefix('exports')->group(function () {
     Route::get('/student/{student}/csv', [\App\Http\Controllers\RecordExportController::class, 'studentCsv'])->name('exports.student.csv');
     Route::get('/course/{course}/grades', [\App\Http\Controllers\RecordExportController::class, 'courseGrades'])->name('exports.course.grades');
 });
+
+// ===== بث الفيديو المحمي (رابط موقّع مؤقت) =====
+Route::get('/lessons/{lesson}/video', [\App\Http\Controllers\VideoStreamController::class, 'stream'])
+    ->middleware('signed')
+    ->name('lessons.video');

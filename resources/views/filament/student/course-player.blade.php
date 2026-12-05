@@ -77,12 +77,25 @@
 
                         @if ($currentLesson->video_url)
                             <div class="mt-4 aspect-video w-full overflow-hidden rounded-lg bg-black">
-                                <iframe
-                                    src="{{ $currentLesson->video_url }}"
-                                    class="h-full w-full"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowfullscreen>
-                                </iframe>
+                                @if (preg_match('#^https?://#i', $currentLesson->video_url))
+                                    {{-- فيديو خارجي (يوتيوب…) --}}
+                                    <iframe
+                                        src="{{ $currentLesson->video_url }}"
+                                        class="h-full w-full"
+                                        referrerpolicy="no-referrer"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen>
+                                    </iframe>
+                                @else
+                                    {{-- ملف محلي محمي — رابط موقّع مؤقت --}}
+                                    <video
+                                        controls
+                                        controlsList="nodownload"
+                                        class="h-full w-full"
+                                        src="{{ app(\App\Http\Controllers\VideoStreamController::class)->signedUrl($currentLesson) }}">
+                                        متصفحك لا يدعم تشغيل الفيديو.
+                                    </video>
+                                @endif
                             </div>
                         @endif
 
