@@ -39,3 +39,16 @@ Route::post('/lessons/{lesson}/attachments', [\App\Http\Controllers\LessonAttach
 Route::delete('/lessons/{lesson}/attachments/{attachment}', [\App\Http\Controllers\LessonAttachmentUploadController::class, 'destroy'])
     ->middleware(['auth', 'active'])
     ->name('lessons.attachments.destroy');
+
+// تتبع إنجاز الدروس (الطالب — الحساب تلقائي)
+Route::post('/lessons/{lesson}/view', [\App\Http\Controllers\LessonProgressController::class, 'view'])
+    ->middleware(['auth', 'active'])->name('lessons.view');
+
+Route::post('/lessons/{lesson}/complete', [\App\Http\Controllers\LessonProgressController::class, 'complete'])
+    ->middleware(['auth', 'active'])->name('lessons.complete');
+
+Route::post('/lessons/{lesson}/incomplete', [\App\Http\Controllers\LessonProgressController::class, 'incomplete'])
+    ->middleware(['auth', 'active'])->name('lessons.incomplete');
+
+Route::post('/lessons/{lesson}/watch-time', [\App\Http\Controllers\LessonProgressController::class, 'watchTime'])
+    ->middleware(['auth', 'active'])->name('lessons.watch-time');
