@@ -1,131 +1,283 @@
 <x-filament-panels::page>
-    <div class="space-y-6" dir="rtl">
-        {{-- معلومات الدورة ونسبة الإنجاز --}}
-        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-950/5">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-xl font-bold text-gray-900">{{ $course->title }}</h2>
-                    <p class="mt-1 text-sm text-gray-500">
-                        {{ $course->specialty?->name }} ·
-                        {{ $course->modules->count() }} وحدة ·
-                        {{ $course->modules->sum(fn ($m) => $m->lessons->count()) }} درس
+    <div dir="rtl" class="mv-student-page">
+        {{-- ===== رأس الدورة الفاخر ===== --}}
+        <div class="mv-player-hero mb-6">
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-5">
+                <div class="min-w-0 flex-1">
+                    <div class="mv-meta-row mb-2">
+                        @if ($course->specialty)
+                            <span class="mv-pill">{{ $course->specialty->name }}</span>
+                        @endif
+                        @if ($course->level)
+                            <span class="mv-pill">{{ $course->level->name }}</span>
+                        @endif>
+                        <span class="mv-pill">{{ $this->totalLessons }} درس</span>
+                        @if ($isEnrolled)
+                            <span class="mv-pill">مسجّل</span>
+                        @else
+                            <span class="mv-pill">وضع تجريبي · دروس مجانية</span>
+                        @endif
+                    </div>
+
+                    <h2 class="text-2xl font-extrabold tracking-tight drop-shadow">
+                        {{ $course->title }}
+                    </h2>
+
+                    <p class="mt-1.5 text-sm text-sky-100/85">
+                        @if ($course->instructor)
+                            مع المدرب {{ $course->instructor->name }}
+                        @endif
+                        @if ($course->hours)
+                            · {{ $course->hours }} ساعة تدريبية
+                        @endif
                     </p>
+
+                    <div class="mt-4 max-w-md">
+                        <div class="flex items-center justify-between text-xs font-bold text-sky-100/90 mb-1.5">
+                            <span>نسبة الإنجاز</span>
+                            <span dir="ltr">{{ $this->percent }}%</span>
+                        </div>
+                        <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/20">
+                            <div class="h-full rounded-full transition-all duration-700"
+                                 style="width: {{ $this->percent }}%; background: linear-gradient(90deg, #5eead4, #93c5fd);"></div>
+                        </div>
+                        <div class="mt-1.5 text-[11px] font-semibold text-sky-100/75">
+                            {{ $this->completedCount }} من {{ $this->totalLessons }} درساً مكتملاً
+                        </div>
+                    </div>
                 </div>
-                <div class="text-left">
-                    <div class="text-3xl font-bold text-indigo-600">{{ $this->percent }}%</div>
-                    <div class="text-sm text-gray-500">نسبة الإنجاز</div>
+
+                <div class="mv-ring-wrap" title="نسبة الإنجاز">
+                    <svg class="mv-ring" viewBox="0 0 36 36" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="mvHeroRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#5eead4" />
+                                <stop offset="100%" stop-color="#93c5fd" />
+                            </linearGradient>
+                        </defs>
+                        <path class="mv-ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="mv-ring-bar"
+                              stroke="url(#mvHeroRing)"
+                              stroke-dasharray="{{ $this->percent }}, 100"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <span class="mv-ring-label">{{ $this->percent }}%</span>
                 </div>
-            </div>
-            <div class="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
-                <div class="h-full rounded-full bg-indigo-600 transition-all"
-                     style="width: {{ $this->percent }}%"></div>
             </div>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-3">
-            {{-- قائمة الوحدات والدروس --}}
+            {{-- ===== الوحدات والدروس ===== --}}
             <div class="lg:col-span-1 space-y-4">
-                @foreach ($course->modules as $module)
-                    <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 overflow-hidden">
-                        <div class="bg-gray-50 px-4 py-3 font-semibold text-gray-800 border-b">
-                            {{ $loop->iteration }}. {{ $module->title }}
+                <div class="mv-section-kicker">
+                    <span aria-hidden="true">♥</span>
+                    محتوى الدورة
+                </div>
+                <h3 class="mv-section-title !mb-3">الوحدات والدروس</h3>
+
+                @forelse ($course->modules as $module)
+                    <div class="mv-module">
+                        <div class="mv-module-head">
+                            <span class="mv-module-num">{{ $loop->iteration }}</span>
+                            <span class="min-w-0 flex-1 truncate">{{ $module->title }}</span>
+                            <span class="mv-pill mv-pill-blue">{{ $module->lessons->count() }}</span>
                         </div>
-                        <ul class="divide-y divide-gray-100">
+
+                        <ul class="list-none m-0 p-0">
                             @foreach ($module->lessons as $lesson)
+                                @php
+                                    $done = $this->isCompleted($lesson);
+                                    $isCurrent = $currentLesson?->id === $lesson->id;
+                                    $allowed = $this->canOpenLesson($lesson);
+                                    $stateClass = trim(
+                                        ($isCurrent ? 'is-current' : '')
+                                        . ' ' . ($done ? 'is-done' : '')
+                                        . ' ' . ((! $isCurrent && ! $done && ! $allowed) ? 'is-locked' : '')
+                                    );
+                                @endphp
                                 <li>
                                     <button
                                         type="button"
                                         wire:click="selectLesson({{ $lesson->id }})"
-                                        class="flex w-full items-center justify-between px-4 py-3 text-right transition
-                                            {{ $currentLesson?->id === $lesson->id ? 'bg-indigo-50 border-r-4 border-indigo-600' : 'hover:bg-gray-50' }}">
-                                        <span class="flex items-center gap-2 text-sm {{ $currentLesson?->id === $lesson->id ? 'font-bold text-indigo-700' : 'text-gray-700' }}">
-                                            <x-filament::icon icon="heroicon-m-play" class="h-4 w-4 text-gray-400" />
-                                            {{ $lesson->title }}
+                                        @unless($allowed) disabled @endunless
+                                        class="mv-lesson {{ $stateClass }}"
+                                        aria-current="{{ $isCurrent ? 'true' : 'false' }}">
+                                        <span class="flex items-center gap-2.5 min-w-0 flex-1">
+                                            <span class="mv-lesson-idx">
+                                                @if ($done)
+                                                    ✓
+                                                @elseif ($isCurrent)
+                                                    <x-filament::icon icon="heroicon-m-play" class="h-3.5 w-3.5" />
+                                                @elseif (! $allowed)
+                                                    <x-filament::icon icon="heroicon-m-lock-closed" class="h-3.5 w-3.5" />
+                                                @else
+                                                    {{ $loop->iteration }}
+                                                @endif
+                                            </span>
+                                            <span class="mv-lesson-title truncate">{{ $lesson->title }}</span>
                                         </span>
-                                        <span class="flex items-center gap-2">
+
+                                        <span class="flex items-center gap-1.5 flex-shrink-0">
                                             @if ($lesson->is_free)
-                                                <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">مجاني</span>
+                                                <span class="mv-pill mv-pill-emerald">مجاني</span>
                                             @endif
-                                            <span class="text-xs text-gray-400">{{ $lesson->duration_minutes }} د</span>
+                                            <span class="text-[11px] font-bold text-slate-400" dir="ltr">
+                                                {{ $lesson->duration_minutes }} د
+                                            </span>
                                         </span>
                                     </button>
                                 </li>
                             @endforeach
                         </ul>
                     </div>
-                @endforeach
+                @empty
+                    <div class="mv-empty">
+                        <div class="mv-empty-heart">💙</div>
+                        <div class="text-sm">لا توجد وحدات في هذه الدورة بعد.</div>
+                    </div>
+                @endforelse
             </div>
 
-            {{-- محتوى الدرس الحالي --}}
+            {{-- ===== محتوى الدرس الحالي ===== --}}
             <div class="lg:col-span-2">
                 @if ($currentLesson)
-                    <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-950/5">
-                        <div class="flex items-start justify-between gap-4">
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-900">{{ $currentLesson->title }}</h3>
-                                <p class="mt-1 text-sm text-gray-500">
-                                    المدة: {{ $currentLesson->duration_minutes }} دقيقة
-                                </p>
+                    <div class="mv-lesson-pane">
+                        <div class="mv-lesson-pane-head">
+                            <div class="flex flex-wrap items-start justify-between gap-4">
+                                <div class="min-w-0">
+                                    <div class="mv-meta-row mb-1.5">
+                                        <span class="mv-pill mv-pill-blue">الدرس الحالي</span>
+                                        @if ($currentLesson->is_free)
+                                            <span class="mv-pill mv-pill-emerald">مجاني</span>
+                                        @endif
+                                        @if ($this->isCompleted($currentLesson))
+                                            <span class="mv-pill mv-pill-teal">مكتمل ✓</span>
+                                        @endif
+                                    </div>
+                                    <h3 class="text-xl font-extrabold text-[#0f2a5c]">
+                                        {{ $currentLesson->title }}
+                                    </h3>
+                                    <p class="mt-1 text-sm text-slate-500">
+                                        المدة: {{ $currentLesson->duration_minutes }} دقيقة
+                                        @if ($currentLesson->module)
+                                            · الوحدة: {{ $currentLesson->module->title }}
+                                        @endif
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    wire:click="markComplete"
+                                    @if ($this->isCompleted($currentLesson)) disabled @endif
+                                    class="mv-btn {{ $this->isCompleted($currentLesson) ? 'mv-btn-success is-disabled' : 'mv-btn-teal' }}">
+                                    @if ($this->isCompleted($currentLesson))
+                                        تم الإكمال ✓
+                                    @else
+                                        تعليم كمكتمل
+                                    @endif
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                wire:click="markComplete"
-                                class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 transition">
-                                تعليم كمكتمل ✓
-                            </button>
                         </div>
 
-                        @if ($currentLesson->video_url)
-                            <div class="mt-4 aspect-video w-full overflow-hidden rounded-lg bg-black">
-                                @if (preg_match('#^https?://#i', $currentLesson->video_url))
-                                    {{-- فيديو خارجي (يوتيوب…) --}}
-                                    <iframe
-                                        src="{{ $currentLesson->video_url }}"
-                                        class="h-full w-full"
-                                        referrerpolicy="no-referrer"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                        allowfullscreen>
-                                    </iframe>
+                        <div class="mv-lesson-pane-body">
+                            @if ($currentLesson->video_url)
+                                <div class="mv-video-frame mb-5">
+                                    @if (preg_match('#^https?://#i', $currentLesson->video_url))
+                                        <iframe
+                                            src="{{ $currentLesson->video_url }}"
+                                            title="فيديو الدرس"
+                                            referrerpolicy="no-referrer"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen>
+                                        </iframe>
+                                    @else
+                                        <video
+                                            controls
+                                            controlsList="nodownload"
+                                            preload="metadata"
+                                            src="{{ app(\App\Http\Controllers\VideoStreamController::class)->signedUrl($currentLesson) }}">
+                                            متصفحك لا يدعم تشغيل الفيديو.
+                                        </video>
+                                    @endif
+                                </div>
+                            @endif
+
+                            @if ($currentLesson->content)
+                                <div class="rounded-2xl border border-[rgba(37,99,235,0.12)] bg-[rgba(244,248,253,0.7)] p-5">
+                                    <div class="mv-section-kicker mb-2">
+                                        <span aria-hidden="true">●</span>
+                                        محتوى الدرس
+                                    </div>
+                                    <div class="prose prose-lg max-w-none text-slate-700 leading-relaxed" dir="rtl">
+                                        {!! nl2br(e($currentLesson->content)) !!}
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if ($currentLesson->attachments->count())
+                                <div class="mt-5">
+                                    <div class="mv-section-kicker mb-3">
+                                        <span aria-hidden="true">●</span>
+                                        الملفات التعليمية
+                                    </div>
+                                    <div class="grid gap-2.5 sm:grid-cols-2">
+                                        @foreach ($currentLesson->attachments as $attachment)
+                                            <a href="{{ route('attachments.show', $attachment) }}" class="mv-attach">
+                                                <span class="mv-attach-ico">
+                                                    <x-filament::icon icon="heroicon-m-document-arrow-down" class="h-5 w-5" />
+                                                </span>
+                                                <span class="min-w-0 flex-1">
+                                                    <span class="block text-sm font-bold text-[#0f2a5c] truncate">
+                                                        {{ $attachment->original_name }}
+                                                    </span>
+                                                    <span class="block text-xs text-slate-500" dir="ltr">
+                                                        {{ $attachment->humanSize() }}
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- تنقل سابق / تالي --}}
+                            <div class="mv-pane-actions">
+                                @if ($this->previousLesson)
+                                    <button type="button"
+                                            class="mv-btn mv-btn-ghost"
+                                            wire:click="selectLesson({{ $this->previousLesson->id }})">
+                                        <x-filament::icon icon="heroicon-m-arrow-right" class="h-4 w-4" />
+                                        السابق: {{ \Illuminate\Support\Str::limit($this->previousLesson->title, 28) }}
+                                    </button>
                                 @else
-                                    {{-- ملف محلي محمي — رابط موقّع مؤقت --}}
-                                    <video
-                                        controls
-                                        controlsList="nodownload"
-                                        class="h-full w-full"
-                                        src="{{ app(\App\Http\Controllers\VideoStreamController::class)->signedUrl($currentLesson) }}">
-                                        متصفحك لا يدعم تشغيل الفيديو.
-                                    </video>
+                                    <span></span>
+                                @endif
+
+                                @if ($this->nextLesson)
+                                    @if ($this->canOpenLesson($this->nextLesson))
+                                        <button type="button"
+                                                class="mv-btn mv-btn-primary"
+                                                wire:click="selectLesson({{ $this->nextLesson->id }})">
+                                            التالي: {{ \Illuminate\Support\Str::limit($this->nextLesson->title, 28) }}
+                                            <x-filament::icon icon="heroicon-m-arrow-left" class="h-4 w-4" />
+                                        </button>
+                                    @else
+                                        <span class="mv-pill mv-pill-slate">
+                                            <x-filament::icon icon="heroicon-m-lock-closed" class="h-3.5 w-3.5" />
+                                            الدرس التالي مقفل — سجّل في الدورة
+                                        </span>
+                                    @endif
+                                @else
+                                    <span class="mv-pill mv-pill-emerald">وصلت إلى نهاية الدورة 🎉</span>
                                 @endif
                             </div>
-                        @endif
-
-                        @if ($currentLesson->content)
-                            <div class="mt-4 prose prose-lg max-w-none text-gray-700" dir="rtl">
-                                {!! nl2br(e($currentLesson->content)) !!}
-                            </div>
-                        @endif
-
-                        @if ($currentLesson->attachments->count())
-                            <div class="mt-6 border-t pt-4">
-                                <h4 class="mb-3 font-semibold text-gray-800">الملفات التعليمية</h4>
-                                <ul class="space-y-2">
-                                    @foreach ($currentLesson->attachments as $attachment)
-                                        <li>
-                                            <a href="{{ route('attachments.show', $attachment) }}"
-                                               class="flex items-center gap-3 rounded-lg border p-3 hover:bg-gray-50 transition">
-                                                <x-filament::icon icon="heroicon-m-document" class="h-5 w-5 text-blue-600" />
-                                                <span class="flex-1 text-sm font-medium text-gray-700">{{ $attachment->original_name }}</span>
-                                                <span class="text-xs text-gray-400">{{ $attachment->humanSize() }}</span>
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        @endif
+                        </div>
                     </div>
                 @else
-                    <div class="rounded-xl bg-white p-12 text-center shadow-sm ring-1 ring-gray-950/5">
-                        <p class="text-gray-500">اختر درساً من القائمة للبدء.</p>
+                    <div class="mv-empty">
+                        <div class="mv-empty-heart">💙</div>
+                        <div class="text-lg font-extrabold text-[#0f2a5c] mb-1">اختر درساً للبدء</div>
+                        <div class="text-sm">اضغط أي درس من قائمة الوحدات لتشغيل محتواه هنا.</div>
                     </div>
                 @endif
             </div>

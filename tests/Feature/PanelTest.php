@@ -207,4 +207,78 @@ class PanelTest extends TestCase
             ->assertOk()
             ->assertSee('دورة اللوحات');
     }
+
+    // ===== عرض الدروس والوحدات الفاخر (Medvion) =====
+
+    public function test_my_courses_renders_luxury_cards(): void
+    {
+        $response = $this->actingAs($this->student)
+            ->get('/student/my-courses')
+            ->assertOk()
+            ->assertSee('دورة اللوحات')
+            ->assertSee('mv-cards', false)
+            ->assertSee('mv-card', false)
+            ->assertSee('mv-ring', false)
+            ->assertSee('نسبة الإنجاز');
+    }
+
+    public function test_course_player_renders_luxury_modules_and_lessons(): void
+    {
+        $response = $this->actingAs($this->student)
+            ->get('/student/course-player?courseId='.$this->course->id)
+            ->assertOk()
+            ->assertSee('دورة اللوحات')
+            ->assertSee('mv-player-hero', false)
+            ->assertSee('mv-module', false)
+            ->assertSee('mv-lesson', false)
+            ->assertSee('الوحدات والدروس')
+            ->assertSee('وحدة')
+            ->assertSee('درس 1');
+    }
+
+    public function test_course_player_shows_lesson_states(): void
+    {
+        // أكمل الدرس الأول ثم تحقق من حالة "مكتمل"
+        $lesson = Lesson::where('module_id', $this->course->modules()->first()->id)->firstOrFail();
+        app(ProgressService::class)->markComplete($this->student, $lesson);
+
+        $response = $this->actingAs($this->student)
+            ->get('/student/course-player?courseId='.$this->course->id)
+            ->assertOk()
+            ->assertSee('is-done', false)
+            ->assertSee('مكتمل')
+            ->assertSee('100%', false);
+    }
+
+    public function test_available_courses_renders_luxury_cards_with_filter(): void
+    {
+        $response = $this->actingAs($this->student)
+            ->get('/student/available-courses')
+            ->assertOk()
+            ->assertSee('الدورات المتاحة')
+            ->assertSee('mv-cards', false)
+            ->assertSee('mv-chip', false)
+            ->assertSee('دورة اللوحات')
+            ->assertSee('طلب الالتحاق');
+    }
+
+    public function test_course_player_navigation_prev_next(): void
+    {
+        // أضف درساً ثانياً للتنقل
+        $module = $this->course->modules()->first();
+        Lesson::create([
+            'module_id' => $module->id,
+            'title' => 'درس 2 الملاحة',
+            'position' => 2,
+            'duration_minutes' => 15,
+        ]);
+
+        $response = $this->actingAs($this->student)
+            ->get('/student/course-player?courseId='.$this->course->id)
+            ->assertOk()
+            ->assertSee('mv-pane-actions', false);
+
+        // الدرس الأول (الحالي) → يوجد "التالي"
+        $this->assertStringContainsString('درس 2 الملاحة', $response->getContent());
+    }
 }

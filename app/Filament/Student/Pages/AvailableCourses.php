@@ -2,28 +2,22 @@
 
 namespace App\Filament\Student\Pages;
 
-use App\Enums\EnrollmentStatus;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Specialty;
 use App\Services\EnrollmentService;
-use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables;
-use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
- * الدورات المتاحة للالتحاق — الطالب يتصفح ويطلب الالتحاق.
+ * الدورات المتاحة — بطاقات فاخرة مع فلاتر تخصص وطلب الالتحاق.
  */
-class AvailableCourses extends Page implements HasTable
+class AvailableCourses extends Page
 {
-    use InteractsWithTable;
-
     protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
     protected static ?string $navigationLabel = 'الدورات المتاحة';
@@ -41,137 +35,82 @@ class AvailableCourses extends Page implements HasTable
         abort_unless(auth()->user()?->isStudent(), 403);
     }
 
-    public function form(Schema $schema): Schema
+    /**
+     * @return Collection<int, Specialty>
+     */
+    public function getSpecialtiesProperty(): Collection
     {
-        return $schema
-            ->components([
-                Select::make('specialtyFilter')
-                    ->label('تصفية حسب التخصص')
-                    ->options(\App\Models\Specialty::where('status', 'active')->pluck('name', 'id'))
-                    ->placeholder('كل التخصصات')
-                    ->live()
-                    ->afterStateUpdated(fn ($state) => $this->specialtyFilter = $state ? (int) $state : null),
-            ]);
+        return Specialty::where('status', 'active')->orderBy('name')->get();
     }
 
-    public function table(Table $table): Table
+    /**
+     * @return Collection<int, Course>
+     */
+    public function getCoursesProperty(): Collection
     {
-        return $table
-            ->query($this->getCoursesQuery())
-            ->columns([
-                Tables\Columns\TextColumn::make('title')
-                    ->label('الدورة')
-                    ->searchable()
-                    ->weight('semibold')
-                    ->limit(35),
+        $user = auth()->user();
 
-                Tables\Columns\TextColumn::make('specialty.name')
-                    ->label('التخصص')
-                    ->badge()
-                    ->color('gray'),
+        return $this->getCoursesQuery()
+            ->with(['specialty', 'level', 'instructor'])
+            ->get()
+            ->each(function (Course $course) use ($user): void {
+                $course->setAttribute(
+                    'my_enrollment',
+                    Enrollment::where('user_id', $user->id)
+                        ->where('course_id', $course->id)
+                        ->first()
+                );
+            });
+    }
 
-                Tables\Columns\TextColumn::make('level.name')
-                    ->label('المستوى')
-                    ->badge()
-                    ->color('info'),
+    public function setSpecialtyFilter(?int $specialtyId): void
+    {
+        $this->specialtyFilter = $specialtyId;
+    }
 
-                Tables\Columns\TextColumn::make('instructor.name')
-                    ->label('المدرب')
-                    ->placeholder('—'),
+    public function requestEnrollment(int $courseId): void
+    {
+        $user = auth()->user();
+        $course = Course::findOrFail($courseId);
 
-                Tables\Columns\TextColumn::make('hours')
-                    ->label('الساعات')
-                    ->badge()
-                    ->color('gray')
-                    ->suffix(' س'),
+        abort_unless($user?->isStudent(), 403);
 
-                Tables\Columns\TextColumn::make('type')
-                    ->label('النوع')
-                    ->badge()
-                    ->formatStateUsing(fn ($state) => $state->label())
-                    ->color(fn ($state) => $state->value === 'free' ? 'success' : 'warning'),
+        if (! $course->enrollment_open) {
+            Notification::make()
+                ->title('الالتحاق مغلق حالياً')
+                ->warning()
+                ->send();
 
-                Tables\Columns\TextColumn::make('my_status')
-                    ->label('حالة طلبي')
-                    ->state(function (Course $record): ?string {
-                        $enrollment = Enrollment::where('user_id', auth()->id())
-                            ->where('course_id', $record->id)
-                            ->first();
+            return;
+        }
 
-                        return $enrollment?->status->label();
-                    })
-                    ->badge()
-                    ->color(function (Course $record): string {
-                        $enrollment = Enrollment::where('user_id', auth()->id())
-                            ->where('course_id', $record->id)
-                            ->first();
+        try {
+            app(EnrollmentService::class)->request($user, $course);
 
-                        return $enrollment?->status->color() ?? 'gray';
-                    })
-                    ->placeholder('غير مسجل'),
-            ])
-            ->filters([
-                Tables\Filters\SelectFilter::make('specialty_id')
-                    ->label('التخصص')
-                    ->relationship('specialty', 'name')
-                    ->preload(),
-            ])
-            ->actions([
-                Action::make('requestEnrollment')
-                    ->label('طلب الالتحاق')
-                    ->icon('heroicon-o-paper-airplane')
-                    ->color('primary')
-                    ->requiresConfirmation()
-                    ->modalHeading('طلب التحاق')
-                    ->modalDescription('سيُرسل طلبك إلى الإدارة للمراجعة.')
-                    ->visible(function (Course $record): bool {
-                        $user = auth()->user();
-                        if (! $user || ! $user->isStudent()) {
-                            return false;
-                        }
-
-                        if (! $record->enrollment_open) {
-                            return false;
-                        }
-
-                        return ! Enrollment::where('user_id', $user->id)
-                            ->where('course_id', $record->id)
-                            ->exists();
-                    })
-                    ->action(function (Course $record): void {
-                        try {
-                            app(EnrollmentService::class)
-                                ->request(auth()->user(), $record);
-
-                            \Filament\Notifications\Notification::make()
-                                ->title('تم إرسال الطلب')
-                                ->body('طلب الالتحاق ب "'.$record->title.'" قيد المراجعة.')
-                                ->success()
-                                ->send();
-                        } catch (\Illuminate\Validation\ValidationException $e) {
-                            \Filament\Notifications\Notification::make()
-                                ->title('تعذّر إرسال الطلب')
-                                ->body(implode(' ', $e->errors()))
-                                ->danger()
-                                ->send();
-                        }
-                    }),
-            ])
-            ->defaultSort('title')
-            ->paginated(10);
+            Notification::make()
+                ->title('تم إرسال الطلب')
+                ->body('طلب الالتحاق ب " '.$course->title.' " قيد المراجعة.')
+                ->success()
+                ->send();
+        } catch (ValidationException $e) {
+            Notification::make()
+                ->title('تعذّر إرسال الطلب')
+                ->body(implode(' ', $e->errors()))
+                ->danger()
+                ->send();
+        }
     }
 
     private function getCoursesQuery(): Builder
     {
         $query = Course::query()
             ->published()
-            ->with(['specialty', 'level', 'instructor'])
             ->where('enrollment_open', true);
 
         if ($this->specialtyFilter) {
             $query->where('specialty_id', $this->specialtyFilter);
         }
 
-        return $query;
+        return $query->orderBy('title');
     }
 }
