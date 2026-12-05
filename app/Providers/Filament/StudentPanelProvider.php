@@ -20,9 +20,11 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class StudentPanelProvider extends PanelProvider
 {
+    use HasMoradLuxuryTheme;
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        return $this->applyMoradLuxuryTheme($panel)
+            
             ->id('student')
             ->path('student')
             ->login()
