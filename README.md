@@ -1,59 +1,194 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# منصة "مهارة" للتعليم الإلكتروني 🎓
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> منصة عربية متكاملة (RTL) لإدارة وتعليم الدورات — مبنية بـ **Laravel 12** و **Filament 4** و **PostgreSQL**.
 
-## About Laravel
+[![Tests](https://img.shields.io/badge/الاختبارات-159%20ناجحة-brightgreen)](#الاختبارات)
+[![PHP](https://img.shields.io/badge/PHP-8.4-blue)](#المتطلبات)
+[![Laravel](https://img.shields.io/badge/Laravel-12.75-red)](#المتطلبات)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## ✨ المزايا الأساسية
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| الميزة | الوصف |
+|---|---|
+| 👑 **لوحة إدارة متكاملة** | إدارة المستخدمين، الدورات، التخصصات، المستويات، الوحدات، الدروس، التسجيلات، سجل النشاط |
+| 👨‍🏫 **لوحة مدرب** | دوراته فقط، طلابه فقط، إدارة محتوى دوراته، متابعة تقدم طلابه |
+| 🎓 **لوحة طالب** | الدورات المتاحة، التسجيل، دوراتي، **مشغّل دروس تفاعلي**، صفحة تقدمي |
+| 🔒 **صلاحيات دقيقة** | 3 أدوار (مدير/مدرب/طالب) × 21 صلاحية عبر Laravel Policies |
+| 📈 **إنجاز تلقائي** | النسبة تُحسب من الدروس المكتملة — لا تعديل يدوي إطلاقاً |
+| 📁 **ملفات محمية** | فيديوهات ومرفقات على قرص خاص مع فحص صلاحيات لكل ملف |
+| 🌐 **API جاهز** | Sanctum tokens للتكامل المستقبلي (بوت تليجرام) |
+| 🔐 **أمان** | كلمات مُجزأة، Rate Limiting، CSRF، منع تصعيد الصلاحيات، XSS معزول |
+| 📱 **متجاوب** | RTL كامل + Tailwind CSS |
+| 🧪 **159 اختباراً** | 395 assertion — كلها ناجحة |
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🛠 المتطلبات
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **PHP** 8.4+ (مع الامتدادات: intl, pdo_pgsql, mbstring, curl, zip)
+- **PostgreSQL** 15+
+- **Composer** 2+
+- **Node.js** (للأنماط) — اختياري أثناء التطوير
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## ⚙️ التنصيب
 
-### Premium Partners
+### 1. نسخ إعدادات البيئة
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+cp .env.example .env
+```
 
-## Contributing
+### 2. تهيئة `.env`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+عدّل القيم حسب بيئتك:
 
-## Code of Conduct
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=lms
+DB_USERNAME=postgres
+DB_PASSWORD=
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+APP_URL=http://localhost:8000
+APP_LOCALE=ar
+```
 
-## Security Vulnerabilities
+### 3. توليد مفتاح التطبيق
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan key:generate
+```
 
-## License
+### 4. إنشاء قاعدة البيانات
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```sql
+CREATE DATABASE lms;
+```
+
+### 5. الترحيل + البذر
+
+```bash
+php artisan migrate --seed
+```
+
+**الـ Seeder ينشئ:**
+- 3 أدوار (مدير / مدرب / طالب)
+- 21 صلاحية
+- 4 مستويات درس
+- حساب المدير: `admin@lms.local` / `Admin@12345`
+
+> ⚠️ **غيّر كلمة مرور المدير فور أول تسجيل دخول.**
+
+### 6. تشغيل الخادم
+
+```bash
+php artisan serve
+```
+
+ثم افتح: **http://localhost:8000/admin**
+
+---
+
+## 👥 الأدوار والصلاحيات
+
+| الصلاحية | مدير | مدرب | طالب |
+|---|:---:|:---:|:---:|
+| إدارة المستخدمين | ✅ | ❌ | ❌ |
+| إدارة المحتوى (وحدات/دروس/مرفقات) | ✅ | دوراته فقط | ❌ |
+| نشر/أرشفة الدورات | ✅ | دوراته فقط | ❌ |
+| إدارة التسجيلات | ✅ | ❌ | ❌ |
+| طلب التسجيل | ❌ | ❌ | ✅ |
+| إلغاء التسجيل | ❌ | ❌ | ✅ |
+| مشاهدة الدروس | حسب التسجيل | دوراته | حسب التسجيل |
+| تحديث الإنجاز | ❌ | ❌ | ✅ (تلقائي) |
+
+---
+
+## 🗂 بنية المشروع
+
+```
+lms/
+├── app/
+│   ├── Enums/              # الحالات (دورة، تسجيل، مستوى)
+│   ├── Models/             # 12 نموذج مع العلاقات والفهارس
+│   ├── Policies/           # 5 سياسات صلاحيات
+│   ├── Services/           # خدمات أعمال (تسجيل، إرفاق، إنجاز)
+│   ├── Http/Controllers/   # ملفات محمية + نقاط النهاية
+│   ├── Jobs/               # معالجة خلفية
+│   └── Filament/
+│       ├── Admin/          # لوحة المدير (موارد + عجلات إحصائية)
+│       ├── Instructor/     # لوحة المدرب
+│       ├── Student/        # لوحة الطالب (متاح، دوراتي، تقدمي، مشغّل)
+│       ├── Actions/        # أفعال مشتركة (نشر، أرشفة)
+│       └── Widgets/        # عجلات إحصائية
+├── database/migrations/    # 28 جدولاً
+├── routes/                 # web + api + auth
+├── storage/app/private/    # ملفات الدروس المحمية
+└── tests/Feature/          # 19 ملف اختبار
+```
+
+---
+
+## 🧪 الاختبارات
+
+```bash
+php artisan test
+```
+
+**النتيجة: 159 اختباراً ناجحاً / 395 assertion**
+
+| المجموعة | الاختبارات |
+|---|---|
+| المصادقة | 16 |
+| قاعدة البيانات | 10 |
+| الصلاحيات | 20 |
+| لوحة الإدارة | 16 |
+| أفعال الدورات | 10 |
+| إدارة المحتوى | 13 |
+| التسجيلات | 13 |
+| متابعة الإنجاز | 15 |
+| اللوحات | 28 |
+| الأمان | 17 |
+| ملفي/الإعدادات | 11 |
+
+---
+
+## 🚀 النشر على GitHub
+
+> لم يتم الاتصال بحساب GitHub أثناء التطوير — عند الرفع لاحقاً:
+
+```bash
+# 1. إنشاء مستودع على GitHub ثم:
+git remote add origin https://github.com/USER/REPO.git
+
+# 2. رفع التغييرات
+git push -u origin master
+
+# 3. التحقق من أن .env غير مُرفع
+git ls-files | grep -c "^\.env$"   # يجب أن تُرجع 0
+```
+
+> ✅ ملف `.env` موجود في `.gitignore` ولن يُرفع أبداً.
+> ✅ قاعدة البيانات وبيانات الإنتاج تُضبط عبر متغيرات البيئة على الاستضافة.
+
+---
+
+## 📋 خارطة الطريق (ما بعد المرحلة 1)
+
+- [ ] بوت تليجرام عبر Sanctum API
+- [ ] شهادات إتمام PDF
+- [ ] دروس مباشرة (Live)
+- [ ] اختبارات قصيرة داخل الدورات
+- [ ] نظام تقييم الدورات
+- [ ] إشعارات بريدية للطلاب
+
+---
+
+## 📄 الرخصة
+
+مشروع تعليمي — رخصة MIT.
