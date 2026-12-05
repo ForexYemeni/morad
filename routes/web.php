@@ -64,3 +64,15 @@ Route::middleware(['auth', 'active'])->prefix('exports')->group(function () {
 Route::get('/lessons/{lesson}/video', [\App\Http\Controllers\VideoStreamController::class, 'stream'])
     ->middleware('signed')
     ->name('lessons.video');
+
+// ===== الصفحات العامة =====
+Route::get('/about', [\App\Http\Controllers\PublicPageController::class, 'about'])->name('public.about');
+Route::get('/terms', [\App\Http\Controllers\PublicPageController::class, 'terms'])->name('public.terms');
+Route::get('/privacy', [\App\Http\Controllers\PublicPageController::class, 'privacy'])->name('public.privacy');
+
+// ===== تقرير جاهزية الاعتماد (للإدارة فقط) =====
+Route::middleware(['auth', 'active'])->get('/admin/accreditation-report', function () {
+    abort_unless(auth()->user()?->isAdmin(), 403);
+    $path = app(\App\Services\AccreditationReportService::class)->generatePdf();
+    return response()->download($path, 'morad-accreditation-report.pdf', ['Content-Type' => 'application/pdf']);
+})->name('admin.accreditation.report');
