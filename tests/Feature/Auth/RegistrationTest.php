@@ -28,4 +28,22 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
     }
+
+    public function test_registration_assigns_student_role_automatically(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+
+        $this->post('/register', [
+            'name' => 'طالب جديد',
+            'email' => 'new-student@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $user = \App\Models\User::where('email', 'new-student@example.com')->first();
+
+        $this->assertNotNull($user);
+        $this->assertSame('student', $user->role?->slug, 'التسجيل الذاتي يجب أن يُنشئ طالباً');
+        $this->assertTrue($user->is_active);
+    }
 }

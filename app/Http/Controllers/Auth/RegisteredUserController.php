@@ -36,10 +36,15 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // التسجيل الذاتي = طالب تلقائياً (إنشاء المدربين من الإدارة فقط)
+        $studentRole = \App\Models\Role::where('slug', 'student')->first();
+
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role_id' => $studentRole?->id,
+            'is_active' => true,
         ]);
 
         event(new Registered($user));
