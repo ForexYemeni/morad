@@ -16,7 +16,7 @@
         @if ($enrollments->isEmpty())
             <div class="mv-empty">
                 <div class="mv-empty-heart">💙</div>
-                <div class="text-lg font-extrabold text-[#0f2a5c] mb-1">لا توجد دورات بعد</div>
+                <div class="text-lg font-extrabold text-[#0F2D4A] mb-1">لا توجد دورات بعد</div>
                 <div class="text-sm">ابدأ من <strong>الدورات المتاحة</strong> واطلب الالتحاق لتنطلق رحلتك.</div>
             </div>
         @else
@@ -42,7 +42,7 @@
                                         <span class="mv-pill mv-pill-teal">{{ $moduleCount }} وحدة</span>
                                         <span class="mv-pill mv-pill-slate">{{ $lessonCount }} درس</span>
                                     </div>
-                                    <h3 class="text-lg font-extrabold text-[#0f2a5c] leading-snug">
+                                    <h3 class="text-lg font-extrabold text-[#0F2D4A] leading-snug">
                                         {{ $course->title }}
                                     </h3>
                                     @if ($course->short_description)
@@ -56,8 +56,8 @@
                                     <svg class="mv-ring" viewBox="0 0 36 36" aria-hidden="true">
                                         <defs>
                                             <linearGradient id="mvRingGrad{{ $course->id }}" x1="0%" y1="0%" x2="100%" y2="0%">
-                                                <stop offset="0%" stop-color="#2563eb" />
-                                                <stop offset="100%" stop-color="#0d9488" />
+                                                <stop offset="0%" stop-color="#0A5BD8" />
+                                                <stop offset="100%" stop-color="#00B3A6" />
                                             </linearGradient>
                                         </defs>
                                         <path class="mv-ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
@@ -90,7 +90,7 @@
                                 </div>
                                 <div class="h-2.5 w-full rounded-full bg-[rgba(37,99,235,0.1)] overflow-hidden">
                                     <div class="h-full rounded-full transition-all duration-700"
-                                         style="width: {{ $percent }}%; background: linear-gradient(90deg, #2563eb, #0d9488);"></div>
+                                         style="width: {{ $percent }}%; background: linear-gradient(90deg, #0A5BD8, #00B3A6);"></div>
                                 </div>
                             </div>
 

@@ -35,7 +35,7 @@ trait HasMoradLuxuryTheme
         // شريط ذهبي علوي رفيع
         $panel->renderHook(
             PanelsRenderHook::BODY_START,
-            fn (): string => '<div style="position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,#2563eb,#14b8a6,#2563eb);opacity:.9"></div>',
+            fn (): string => '<div style="position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,#0A5BD8,#00B3A6,#0A5BD8);opacity:.9"></div>',
         );
 
         return $panel;

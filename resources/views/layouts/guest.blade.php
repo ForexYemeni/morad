@@ -16,19 +16,19 @@
 
         <style>
             :root {
-                --mv-blue: #2563eb;
-                --mv-blue-deep: #1d4ed8;
-                --mv-navy: #0f2a5c;
-                --mv-teal: #0d9488;
-                --mv-teal-bright: #14b8a6;
-                --mv-ice: #f4f8fd;
+                --mv-blue: #0A5BD8;
+                --mv-blue-deep: #073F9E;
+                --mv-navy: #0F2D4A;
+                --mv-teal: #00B3A6;
+                --mv-teal-bright: #00C2B4;
+                --mv-ice: #F5F7FA;
             }
 
             * { font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif !important; }
 
             body {
                 min-height: 100vh;
-                background: linear-gradient(145deg, #0b1f45 0%, #0f2a5c 38%, #143a75 68%, #0d5e63 100%);
+                background: linear-gradient(145deg, #0F2D4A 0%, #0F2D4A 38%, #143a75 68%, #0d5e63 100%);
                 overflow-x: hidden;
             }
 
@@ -52,8 +52,8 @@
                 opacity: 0.28;
                 pointer-events: none;
             }
-            .glow-1 { top: -120px; right: -120px; background: #3b82f6; }
-            .glow-2 { bottom: -120px; left: -120px; background: #14b8a6; }
+            .glow-1 { top: -120px; right: -120px; background: #0A5BD8; }
+            .glow-2 { bottom: -120px; left: -120px; background: #00C2B4; }
 
             /* بطاقة زجاجية */
             .glass-card {
@@ -77,14 +77,14 @@
                 width: 44px;
                 height: 44px;
                 border-radius: 12px;
-                background: linear-gradient(135deg, #2563eb, #0d9488);
+                background: linear-gradient(135deg, #0A5BD8, #00B3A6);
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 font-weight: 900;
                 font-size: 22px;
                 color: #fff;
-                box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.6);
+                box-shadow: 0 8px 20px -6px rgba(10, 91, 216, 0.6);
                 position: relative;
             }
             .mv-brand .mv-mark::after {
@@ -93,21 +93,21 @@
                 bottom: -6px;
                 left: -6px;
                 font-size: 13px;
-                color: #14b8a6;
-                background: #0f2a5c;
+                color: #00C2B4;
+                background: #0F2D4A;
                 border-radius: 50%;
                 width: 18px;
                 height: 18px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border: 2px solid #0f2a5c;
+                border: 2px solid #0F2D4A;
             }
             .mv-brand .mv-name {
                 font-size: 26px;
                 font-weight: 900;
                 letter-spacing: -0.5px;
-                background: linear-gradient(90deg, #ffffff, #93c5fd 60%, #5eead4);
+                background: linear-gradient(90deg, #ffffff, #8AB4F8 60%, #4FD8C8);
                 -webkit-background-clip: text;
                 background-clip: text;
                 color: transparent;
@@ -134,7 +134,7 @@
             }
             .lux-input::placeholder { color: #7d93b8; }
             .lux-input:focus {
-                border-color: #14b8a6;
+                border-color: #00C2B4;
                 box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.18);
                 background: rgba(11, 31, 69, 0.75);
             }
@@ -155,11 +155,11 @@
                 font-size: 16px;
                 font-weight: 700;
                 color: #fff;
-                background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #0d9488 130%);
+                background: linear-gradient(135deg, #0A5BD8 0%, #0A5BD8 55%, #00B3A6 130%);
                 border: none;
                 cursor: pointer;
                 transition: all 0.3s ease;
-                box-shadow: 0 8px 24px -6px rgba(37, 99, 235, 0.55);
+                box-shadow: 0 8px 24px -6px rgba(10, 91, 216, 0.55);
                 letter-spacing: 0.2px;
                 position: relative;
                 overflow: hidden;
@@ -175,18 +175,18 @@
             .lux-btn:hover::after { transform: translateX(120%); }
             .lux-btn:hover {
                 transform: translateY(-2px);
-                box-shadow: 0 12px 32px -6px rgba(37, 99, 235, 0.7);
+                box-shadow: 0 12px 32px -6px rgba(10, 91, 216, 0.7);
             }
             .lux-btn:active { transform: translateY(0); }
 
             /* روابط */
             .lux-link {
-                color: #5eead4;
+                color: #4FD8C8;
                 text-decoration: none;
                 font-weight: 500;
                 transition: color 0.2s;
             }
-            .lux-link:hover { color: #99f6e4; text-decoration: underline; }
+            .lux-link:hover { color: #A8F0E6; text-decoration: underline; }
 
             /* بطاقة اختيار الدور */
             .role-card {
@@ -204,8 +204,8 @@
                 transform: translateY(-2px);
             }
             .role-card.active {
-                border-color: #14b8a6;
-                background: rgba(13, 148, 136, 0.18);
+                border-color: #00C2B4;
+                background: rgba(0, 179, 166, 0.18);
                 box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
             }
             .role-card .role-icon {
@@ -231,7 +231,7 @@
                 gap: 6px;
                 background: rgba(20, 184, 166, 0.16);
                 border: 1px solid rgba(20, 184, 166, 0.4);
-                color: #5eead4;
+                color: #4FD8C8;
                 font-size: 12px;
                 font-weight: 700;
                 padding: 5px 14px;
@@ -242,8 +242,8 @@
                 width: 7px;
                 height: 7px;
                 border-radius: 50%;
-                background: #14b8a6;
-                box-shadow: 0 0 8px #14b8a6;
+                background: #00C2B4;
+                box-shadow: 0 0 8px #00C2B4;
             }
 
 
@@ -262,7 +262,7 @@
                 overflow: visible;
             }
             .ecg-dot {
-                filter: drop-shadow(0 0 6px #14b8a6);
+                filter: drop-shadow(0 0 6px #00C2B4);
             }
 
             /* نبض الشعار (قلب ينبض) */

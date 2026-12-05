@@ -35,6 +35,9 @@ class LuxuryThemeTest extends TestCase
         $this->assertGreaterThan(2000, filesize($path), 'ملف الهوية الفاخرة يجب ألا يكون فارغاً');
         $content = file_get_contents($path);
         $this->assertStringContainsString('--mv-blue', $content);
+        $this->assertStringContainsString('#0A5BD8', $content, 'الأزرق المرجعي 0A5BD8 مطلوب');
+        $this->assertStringContainsString('#00B3A6', $content, 'التركوازي المرجعي 00B3A6 مطلوب');
+        $this->assertStringContainsString('#0F2D4A', $content, 'الكحلي المرجعي 0F2D4A مطلوب');
         $this->assertStringContainsString('Tajawal', $content);
     }
 
@@ -71,7 +74,7 @@ class LuxuryThemeTest extends TestCase
             $response = $this->actingAs($this->userWithRole($role))->get("/{$path}");
             $response->assertOk();
             $this->assertStringContainsString(
-                '2563eb',
+                '0A5BD8',
                 $response->getContent(),
                 "اللوحة {$path} يجب أن تحتوي على الشريط الأزرق"
             );
@@ -123,7 +126,7 @@ class LuxuryThemeTest extends TestCase
     public function test_admin_panel_primary_color_is_medvion_blue(): void
     {
         $provider = file_get_contents(app_path('Providers/Filament/AdminPanelProvider.php'));
-        $this->assertStringContainsString('Color::Blue', $provider, 'الإدارة يجب أن تستخدم الأزرق Medvion');
+        $this->assertStringContainsString("Color::hex('#0A5BD8')", $provider, 'الإدارة يجب أن تستخدم الأزرق Medvion المرجعي');
         $this->assertStringNotContainsString('Color::Amber', $provider, 'لا يجوز استخدام اللون القديم Amber');
     }
 
@@ -133,9 +136,11 @@ class LuxuryThemeTest extends TestCase
         $instructor = file_get_contents(app_path('Providers/Filament/InstructorPanelProvider.php'));
         $student = file_get_contents(app_path('Providers/Filament/StudentPanelProvider.php'));
 
-        $this->assertStringContainsString('Color::Blue', $admin);
-        $this->assertStringContainsString('Color::Teal', $instructor);
-        $this->assertStringContainsString('Color::Blue', $student);
+        $this->assertStringContainsString("Color::hex('#0A5BD8')", $admin);
+        $this->assertStringContainsString("Color::hex('#00B3A6')", $instructor);
+        $this->assertStringContainsString("Color::hex('#0A5BD8')", $student);
+        $this->assertStringContainsString("Color::hex('#00B3A6')", $admin);
+        $this->assertStringContainsString("Color::hex('#00B3A6')", $student);
 
         foreach ([$admin, $instructor, $student] as $provider) {
             $this->assertStringNotContainsString('Color::Amber', $provider);

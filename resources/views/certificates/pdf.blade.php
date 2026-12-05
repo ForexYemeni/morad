@@ -17,8 +17,8 @@
         .frame {
             position: absolute;
             inset: 8mm;
-            border: 3px solid #2563eb;
-            outline: 1px solid #2563eb;
+            border: 3px solid #0A5BD8;
+            outline: 1px solid #0A5BD8;
             outline-offset: 3px;
         }
         .inner {
@@ -36,7 +36,7 @@
         .title {
             font-size: 30pt;
             font-weight: 900;
-            color: #0f2a5c;
+            color: #0F2D4A;
             margin-top: 6mm;
             letter-spacing: 4px;
         }
@@ -48,7 +48,7 @@
         .line {
             width: 60mm;
             height: 2px;
-            background: linear-gradient(90deg, transparent, #2563eb, transparent);
+            background: linear-gradient(90deg, transparent, #0A5BD8, transparent);
             margin: 5mm auto;
         }
         .presented {
@@ -59,15 +59,15 @@
         .student {
             font-size: 26pt;
             font-weight: 900;
-            color: #0f2a5c;
+            color: #0F2D4A;
             margin-top: 3mm;
-            border-bottom: 2px solid #2563eb;
+            border-bottom: 2px solid #0A5BD8;
             display: inline-block;
             padding: 0 10mm 2mm;
         }
         .course {
             font-size: 15pt;
-            color: #16336b;
+            color: #163A55;
             margin-top: 6mm;
             font-weight: bold;
         }
@@ -79,8 +79,8 @@
         }
         .score {
             display: inline-block;
-            background: #0f2a5c;
-            color: #14b8a6;
+            background: #0F2D4A;
+            color: #00C2B4;
             font-weight: bold;
             padding: 2mm 8mm;
             border-radius: 20px;
@@ -106,7 +106,7 @@
             font-family: monospace;
             font-size: 11pt;
             font-weight: bold;
-            color: #0f2a5c;
+            color: #0F2D4A;
             letter-spacing: 1px;
         }
         .qr {
@@ -124,7 +124,7 @@
             position: absolute;
             width: 30mm;
             height: 30mm;
-            border-color: #2563eb;
+            border-color: #0A5BD8;
             border-style: solid;
         }
         .c1 { top: 10mm; right: 10mm; border-width: 4px 0 0 4px; }

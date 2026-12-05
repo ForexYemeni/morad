@@ -37,7 +37,7 @@
         @if ($courses->isEmpty())
             <div class="mv-empty">
                 <div class="mv-empty-heart">💙</div>
-                <div class="text-lg font-extrabold text-[#0f2a5c] mb-1">لا توجد دورات متاحة</div>
+                <div class="text-lg font-extrabold text-[#0F2D4A] mb-1">لا توجد دورات متاحة</div>
                 <div class="text-sm">جرّب تخصصاً آخر أو عد لاحقاً — تُضاف دورات جديدة باستمرار.</div>
             </div>
         @else
@@ -64,7 +64,7 @@
                                 </span>
                             </div>
 
-                            <h3 class="text-lg font-extrabold text-[#0f2a5c] leading-snug">
+                            <h3 class="text-lg font-extrabold text-[#0F2D4A] leading-snug">
                                 {{ $course->title }}
                             </h3>
 

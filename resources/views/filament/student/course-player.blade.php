@@ -39,7 +39,7 @@
                         </div>
                         <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/20">
                             <div class="h-full rounded-full transition-all duration-700"
-                                 style="width: {{ $this->percent }}%; background: linear-gradient(90deg, #5eead4, #93c5fd);"></div>
+                                 style="width: {{ $this->percent }}%; background: linear-gradient(90deg, #4FD8C8, #8AB4F8);"></div>
                         </div>
                         <div class="mt-1.5 text-[11px] font-semibold text-sky-100/75">
                             {{ $this->completedCount }} من {{ $this->totalLessons }} درساً مكتملاً
@@ -51,8 +51,8 @@
                     <svg class="mv-ring" viewBox="0 0 36 36" aria-hidden="true">
                         <defs>
                             <linearGradient id="mvHeroRing" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#5eead4" />
-                                <stop offset="100%" stop-color="#93c5fd" />
+                                <stop offset="0%" stop-color="#4FD8C8" />
+                                <stop offset="100%" stop-color="#8AB4F8" />
                             </linearGradient>
                         </defs>
                         <path class="mv-ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
@@ -154,7 +154,7 @@
                                             <span class="mv-pill mv-pill-teal">مكتمل ✓</span>
                                         @endif
                                     </div>
-                                    <h3 class="text-xl font-extrabold text-[#0f2a5c]">
+                                    <h3 class="text-xl font-extrabold text-[#0F2D4A]">
                                         {{ $currentLesson->title }}
                                     </h3>
                                     <p class="mt-1 text-sm text-slate-500">
@@ -227,7 +227,7 @@
                                                     <x-filament::icon icon="heroicon-m-document-arrow-down" class="h-5 w-5" />
                                                 </span>
                                                 <span class="min-w-0 flex-1">
-                                                    <span class="block text-sm font-bold text-[#0f2a5c] truncate">
+                                                    <span class="block text-sm font-bold text-[#0F2D4A] truncate">
                                                         {{ $attachment->original_name }}
                                                     </span>
                                                     <span class="block text-xs text-slate-500" dir="ltr">
@@ -276,7 +276,7 @@
                 @else
                     <div class="mv-empty">
                         <div class="mv-empty-heart">💙</div>
-                        <div class="text-lg font-extrabold text-[#0f2a5c] mb-1">اختر درساً للبدء</div>
+                        <div class="text-lg font-extrabold text-[#0F2D4A] mb-1">اختر درساً للبدء</div>
                         <div class="text-sm">اضغط أي درس من قائمة الوحدات لتشغيل محتواه هنا.</div>
                     </div>
                 @endif

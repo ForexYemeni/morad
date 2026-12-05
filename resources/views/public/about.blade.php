@@ -11,13 +11,13 @@
             font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
             background:
                 radial-gradient(900px 500px at 90% -10%, rgba(37,99,235,.12), transparent 55%),
-                #f4f8fd;
-            color: #16336b;
+                #F5F7FA;
+            color: #163A55;
             min-height: 100vh;
         }
         .hero {
-            background: linear-gradient(135deg, #0f2a5c, #16336b);
-            color: #f4f8fd;
+            background: linear-gradient(135deg, #0F2D4A, #163A55);
+            color: #F5F7FA;
             padding: 60px 20px 50px;
             text-align: center;
             position: relative;
@@ -26,9 +26,9 @@
         .hero::before {
             content: '';
             position: absolute; top: 0; left: 0; right: 0; height: 4px;
-            background: linear-gradient(90deg, #2563eb, #14b8a6, #2563eb);
+            background: linear-gradient(90deg, #0A5BD8, #00C2B4, #0A5BD8);
         }
-        .hero .logo { color: #14b8a6; letter-spacing: 4px; font-size: 13px; font-weight: 800; }
+        .hero .logo { color: #00C2B4; letter-spacing: 4px; font-size: 13px; font-weight: 800; }
         .hero h1 { font-size: 34px; font-weight: 900; margin-top: 10px; }
         .hero p { margin-top: 10px; opacity: .8; max-width: 600px; margin-inline: auto; }
         .container { max-width: 900px; margin: 0 auto; padding: 40px 20px 60px; }
@@ -41,12 +41,12 @@
             box-shadow: 0 12px 40px -18px rgba(15,42,92,.35);
         }
         .card .icon { font-size: 32px; }
-        .card h3 { margin-top: 12px; color: #0f2a5c; font-size: 17px; }
+        .card h3 { margin-top: 12px; color: #0F2D4A; font-size: 17px; }
         .card p { margin-top: 8px; color: #64748b; font-size: 14px; line-height: 1.8; }
         .section { margin-top: 44px; }
         .section h2 {
-            color: #0f2a5c;
-            border-right: 4px solid #2563eb;
+            color: #0F2D4A;
+            border-right: 4px solid #0A5BD8;
             padding-right: 14px;
             font-size: 22px;
         }
@@ -58,13 +58,13 @@
             background: #fff; border: 1px solid rgba(37,99,235,.3);
             border-radius: 14px; padding: 20px 30px; text-align: center; min-width: 150px;
         }
-        .stat .num { font-size: 28px; font-weight: 900; color: #2563eb; }
+        .stat .num { font-size: 28px; font-weight: 900; color: #0A5BD8; }
         .stat .lbl { font-size: 13px; color: #64748b; margin-top: 4px; }
         footer {
             text-align: center; padding: 30px 20px; color: #94a3b8; font-size: 13px;
             border-top: 1px solid rgba(15,42,92,.08);
         }
-        footer a { color: #2563eb; text-decoration: none; }
+        footer a { color: #0A5BD8; text-decoration: none; }
     </style>
 </head>
 <body>

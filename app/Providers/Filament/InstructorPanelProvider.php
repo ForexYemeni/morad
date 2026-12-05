@@ -31,8 +31,8 @@ class InstructorPanelProvider extends PanelProvider
             ->brandName('Medvion · المدرب')
             ->favicon(asset('favicon.ico'))
             ->colors([
-                'primary' => Color::Teal,
-                'success' => Color::Emerald,
+                'primary' => Color::hex('#0A5BD8'),
+                'success' => Color::hex('#00B3A6'),
             ])
             ->darkMode(false)
             ->discoverResources(in: app_path('Filament/Instructor/Resources'), for: 'App\\Filament\\Instructor\\Resources')

@@ -16,7 +16,7 @@
             background:
                 radial-gradient(900px 500px at 80% -10%, rgba(37,99,235,.14), transparent 55%),
                 radial-gradient(700px 480px at 0% 110%, rgba(15,42,92,.12), transparent 50%),
-                #f4f8fd;
+                #F5F7FA;
             padding: 20px;
         }
         .card {
@@ -29,8 +29,8 @@
             overflow: hidden;
         }
         .head {
-            background: linear-gradient(135deg, #0f2a5c, #16336b);
-            color: #f4f8fd;
+            background: linear-gradient(135deg, #0F2D4A, #163A55);
+            color: #F5F7FA;
             padding: 28px 32px;
             text-align: center;
             position: relative;
@@ -38,16 +38,16 @@
         .head::before {
             content: '';
             position: absolute; top: 0; left: 0; right: 0; height: 4px;
-            background: linear-gradient(90deg, #2563eb, #14b8a6, #2563eb);
+            background: linear-gradient(90deg, #0A5BD8, #00C2B4, #0A5BD8);
         }
-        .head .logo { font-size: 14px; letter-spacing: 3px; color: #14b8a6; font-weight: 700; }
+        .head .logo { font-size: 14px; letter-spacing: 3px; color: #00C2B4; font-weight: 700; }
         .head h1 { font-size: 24px; font-weight: 800; margin-top: 6px; }
         .body { padding: 32px; }
         .status {
             display: flex; align-items: center; justify-content: center; gap: 10px;
             padding: 14px; border-radius: 14px; font-weight: 800; font-size: 17px; margin-bottom: 22px;
         }
-        .valid { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .valid { background: #ecfdf5; color: #007A70; border: 1px solid #a7f3d0; }
         .invalid { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
         .row {
             display: flex; justify-content: space-between; align-items: center;
@@ -55,14 +55,14 @@
         }
         .row:last-child { border-bottom: none; }
         .label { color: #64748b; font-size: 14px; }
-        .value { font-weight: 700; color: #0f2a5c; text-align: left; }
-        .serial { font-family: monospace; letter-spacing: 1px; color: #2563eb !important; }
+        .value { font-weight: 700; color: #0F2D4A; text-align: left; }
+        .serial { font-family: monospace; letter-spacing: 1px; color: #0A5BD8 !important; }
         .actions { margin-top: 24px; display: flex; gap: 10px; }
         .btn {
             flex: 1; text-align: center; text-decoration: none; padding: 13px;
             border-radius: 12px; font-weight: 800; font-size: 15px; transition: .15s;
         }
-        .btn-gold { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #14100a; }
+        .btn-gold { background: linear-gradient(135deg, #0A5BD8, #0A5BD8); color: #14100a; }
         .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
         .btn-ghost { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
         .foot { text-align: center; padding: 0 32px 28px; color: #94a3b8; font-size: 12px; }
