@@ -6,6 +6,7 @@ use App\Enums\ExamAttemptStatus;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamQuestion;
+use App\Models\User;
 
 /**
  * خدمة تصحيح الاختبارات تلقائياً.
@@ -53,6 +54,14 @@ class ExamGradingService
             'passed' => $passed,
             'grading' => $grading,
         ]);
+
+        // إصدار شهادة تلقائية عند النجاح في الاختبار النهائي
+        if ($passed && $exam->is_final) {
+            $student = User::find($attempt->user_id);
+            if ($student) {
+                app(CertificateService::class)->issue($student, $exam->course, $attempt);
+            }
+        }
 
         return [
             'score' => $score,

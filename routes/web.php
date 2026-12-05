@@ -48,3 +48,7 @@ Route::post('/lessons/{lesson}/watch-time', [\App\Http\Controllers\LessonProgres
 Route::middleware(['auth', 'active'])->prefix('student')->group(function () {
     Route::get('/exams/{exam}', [\App\Http\Controllers\ExamPageController::class, 'take'])->name('student.exams.take');
 });
+
+// ===== التحقق العام من الشهادات =====
+Route::get('/verify/{serial}', [\App\Http\Controllers\CertificateVerifyController::class, 'show'])->name('certificates.verify');
+Route::get('/verify/{serial}/download', [\App\Http\Controllers\CertificateVerifyController::class, 'download'])->name('certificates.download');
