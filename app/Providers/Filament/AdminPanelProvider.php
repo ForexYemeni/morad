@@ -41,7 +41,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                AccountWidget::class,
+                \App\Filament\Widgets\StatsOverview::class,
+                \App\Filament\Widgets\LatestStudents::class,
+                \App\Filament\Widgets\LatestCourses::class,
             ])
             ->middleware([
                 EncryptCookies::class,

@@ -28,9 +28,17 @@ class EnrollmentPolicy
         return $enrollment->course?->instructor_id === $user->id;
     }
 
-    public function create(User $user, Enrollment $enrollment): bool
+    public function create(User $user): bool
     {
-        // فقط الطالب نفسه يمكنه طلب الالتحاق
+        // الإدارة تنشئ التسجيلات، والطالب يطلب الالتحاق عبر مسار مخصص
+        return $user->hasPermission('enrollments.manage');
+    }
+
+    /**
+     * طلب الالتحاق: الطالب ينشئ تسجيلاً لنفسه فقط.
+     */
+    public function request(User $user, Enrollment $enrollment): bool
+    {
         return $user->hasPermission('enrollments.request')
             && $enrollment->user_id === $user->id;
     }
