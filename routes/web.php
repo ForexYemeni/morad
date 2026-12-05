@@ -4,11 +4,18 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect('/'.auth()->user()->role?->panelPath());
+    }
+
     return view('welcome');
-});
+})->name('home');
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $user = auth()->user();
+
+    // توجيه كل دور للوحته الخاصة
+    return redirect('/'.$user->role?->panelPath());
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\Role as RoleEnum;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -113,5 +115,18 @@ class User extends Authenticatable
     public function hasPermission(string $permissionSlug): bool
     {
         return $this->role?->hasPermission($permissionSlug) ?? false;
+    }
+
+    /**
+     * صلاحية الوصول للوحات Filament حسب الدور — عزل تام بين اللوحات.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return match ($panel->getId()) {
+            'admin' => $this->isAdmin(),
+            'instructor' => $this->isInstructor(),
+            'student' => $this->isStudent(),
+            default => false,
+        };
     }
 }
