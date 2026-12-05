@@ -18,11 +18,14 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'role' => 'student',
         ]);
 
         $this->assertAuthenticated();
@@ -38,6 +41,7 @@ class RegistrationTest extends TestCase
             'email' => 'new-student@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'role' => 'student',
         ]);
 
         $user = \App\Models\User::where('email', 'new-student@example.com')->first();
@@ -45,5 +49,39 @@ class RegistrationTest extends TestCase
         $this->assertNotNull($user);
         $this->assertSame('student', $user->role?->slug, 'التسجيل الذاتي يجب أن يُنشئ طالباً');
         $this->assertTrue($user->is_active);
+    }
+
+    public function test_instructor_can_self_register(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+
+        $this->post('/register', [
+            'name' => 'مدرب جديد',
+            'email' => 'new-instructor@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'instructor',
+        ]);
+
+        $user = \App\Models\User::where('email', 'new-instructor@example.com')->first();
+
+        $this->assertNotNull($user);
+        $this->assertSame('instructor', $user->role?->slug, 'يجب أن يُنشئ مدرباً');
+    }
+
+    public function test_cannot_register_as_admin(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+
+        $response = $this->post('/register', [
+            'name' => 'مدير مزور',
+            'email' => 'fake-admin@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'admin',
+        ]);
+
+        $response->assertSessionHasErrors('role');
+        $this->assertDatabaseMissing('users', ['email' => 'fake-admin@example.com']);
     }
 }

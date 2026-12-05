@@ -8,8 +8,8 @@ Route::get('/', function () {
         return redirect('/'.auth()->user()->role?->panelPath());
     }
 
-    // الزائر يذهب مباشرة لتسجيل دخول لوحة الإدارة
-    return redirect('/admin/login');
+    // الزائر يذهب لصفحة الدخول الموحدة الفاخرة
+    return redirect('/login');
 })->name('home');
 
 Route::get('/dashboard', function () {

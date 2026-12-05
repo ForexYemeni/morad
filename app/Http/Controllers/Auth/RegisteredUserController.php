@@ -34,16 +34,17 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            // طالب أو مدرب فقط — لا يمكن التسجيل كمدير
+            'role' => ['required', 'in:student,instructor'],
         ]);
 
-        // التسجيل الذاتي = طالب تلقائياً (إنشاء المدربين من الإدارة فقط)
-        $studentRole = \App\Models\Role::where('slug', 'student')->first();
+        $role = \App\Models\Role::where('slug', $request->role)->firstOrFail();
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role_id' => $studentRole?->id,
+            'role_id' => $role->id,
             'is_active' => true,
         ]);
 
