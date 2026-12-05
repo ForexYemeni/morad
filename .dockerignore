@@ -1,0 +1,37 @@
+# ملفات لا تُنسخ إلى الحاوية
+.env
+.env.*
+!.env.example
+
+.git
+.gitignore
+
+# الحزم تُثبَّت داخل الحاوية
+vendor
+node_modules
+
+# ملفات التطوير والاختبارات
+tests
+phpunit.xml
+.phpunit.result.cache
+
+# سجلات ومخزّن مؤقت
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*.php
+
+# ملفات النظام
+.DS_Store
+Thumbs.db
+
+# مرفوعات المستخدمين (تُخزَّن في القرص الخاص)
+storage/app/private/*
+storage/app/public/*
+!storage/app/private/.gitkeep
+!storage/app/public/.gitkeep
+
+# وثائق التطوير
+README.md
+render.yaml
