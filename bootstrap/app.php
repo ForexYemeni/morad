@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // تطبيق فحص الحساب المفعل على كل المسارات المحمية
         $middleware->web(append: [
             EnsureUserIsActive::class,
+            \App\Http\Middleware\NoCacheAuth::class,
         ]);
 
         // كوكيز مقسّمة (CHIPS) — وسائط عامة لأن مسارات Filament

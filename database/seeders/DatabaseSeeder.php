@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             CourseLevelSeeder::class,
             AdminUserSeeder::class,
+            NursingCourseSeeder::class,
         ]);
     }
 }

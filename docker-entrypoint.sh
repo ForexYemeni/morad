@@ -34,8 +34,9 @@ php artisan migrate --force || {
 echo "==> بذر البيانات (أدوار + مدير)..."
 php artisan db:seed --force || echo "تحذير: فشل البذر"
 
-echo "==> تجهيز الكاش..."
+echo "==> تجهيز الكاش الكامل (config + routes + views)..."
 php artisan config:cache || true
+php artisan route:cache || true
 php artisan view:cache || true
 php artisan storage:link || true
 

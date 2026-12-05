@@ -40,6 +40,9 @@ RUN apt-get update && apt-get install -y \
         pcntl \
     && rm -rf /var/lib/apt/lists/*
 
+# OPcache — تسريع التنفيذ
+COPY docker/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
+
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

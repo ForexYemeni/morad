@@ -3,26 +3,10 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect('/'.auth()->user()->role?->panelPath());
-    }
+Route::get('/', [\App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
-    // الزائر يذهب لصفحة الدخول الموحدة الفاخرة
-    return redirect('/login');
-})->name('home');
-
-Route::get('/dashboard', function () {
-    $user = auth()->user();
-
-    // بدون دور → صفحة الدخول
-    if (! $user || ! $user->role) {
-        return redirect('/login');
-    }
-
-    // توجيه كل دور للوحته الخاصة
-    return redirect('/'.$user->role->panelPath());
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [\App\Http\Controllers\HomeController::class, 'dashboard'])
+    ->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
