@@ -35,7 +35,7 @@ class CertificateService
             return $existing;
         }
 
-        return Certificate::create([
+        $certificate = Certificate::create([
             'serial' => Certificate::generateSerial(),
             'user_id' => $student->id,
             'course_id' => $course->id,
@@ -45,6 +45,10 @@ class CertificateService
             'final_score' => $attempt->percentage,
             'issued_at' => now(),
         ]);
+
+        \App\Services\AuditLogger::certificateIssued($certificate->serial, $course->title);
+
+        return $certificate;
     }
 
     /**
@@ -97,5 +101,7 @@ class CertificateService
             'revoked_at' => now(),
             'revocation_reason' => $reason,
         ]);
+
+        \App\Services\AuditLogger::certificateRevoked($certificate->serial, $reason);
     }
 }

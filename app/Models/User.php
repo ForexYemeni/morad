@@ -27,6 +27,8 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'phone',
+        'national_id',
+        'training_entity',
         'avatar',
         'is_active',
         'password',

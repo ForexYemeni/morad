@@ -52,3 +52,10 @@ Route::middleware(['auth', 'active'])->prefix('student')->group(function () {
 // ===== التحقق العام من الشهادات =====
 Route::get('/verify/{serial}', [\App\Http\Controllers\CertificateVerifyController::class, 'show'])->name('certificates.verify');
 Route::get('/verify/{serial}/download', [\App\Http\Controllers\CertificateVerifyController::class, 'download'])->name('certificates.download');
+
+// ===== تصدير السجلات الرسمية =====
+Route::middleware(['auth', 'active'])->prefix('exports')->group(function () {
+    Route::get('/student/{student}/pdf', [\App\Http\Controllers\RecordExportController::class, 'studentPdf'])->name('exports.student.pdf');
+    Route::get('/student/{student}/csv', [\App\Http\Controllers\RecordExportController::class, 'studentCsv'])->name('exports.student.csv');
+    Route::get('/course/{course}/grades', [\App\Http\Controllers\RecordExportController::class, 'courseGrades'])->name('exports.course.grades');
+});

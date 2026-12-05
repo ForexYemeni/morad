@@ -55,6 +55,8 @@ class ExamGradingService
             'grading' => $grading,
         ]);
 
+        \App\Services\AuditLogger::examSubmitted($exam->id, $exam->title, $percentage, $passed);
+
         // إصدار شهادة تلقائية عند النجاح في الاختبار النهائي
         if ($passed && $exam->is_final) {
             $student = User::find($attempt->user_id);
