@@ -113,16 +113,16 @@ class AuditAndExportTest extends TestCase
 
     public function test_certificate_issue_writes_audit_log(): void
     {
-        AuditLogger::certificateIssued('MORAD-AUDIT-01', 'دورة التمريض');
+        AuditLogger::certificateIssued('MEDV-AUDIT-01', 'دورة التمريض');
 
         $log = ActivityLog::where('action', 'certificate.issued')->first();
         $this->assertNotNull($log);
-        $this->assertStringContainsString('MORAD-AUDIT-01', $log->description);
+        $this->assertStringContainsString('MEDV-AUDIT-01', $log->description);
     }
 
     public function test_certificate_revoke_writes_audit_log(): void
     {
-        AuditLogger::certificateRevoked('MORAD-REVOKE-01', 'مخالفة');
+        AuditLogger::certificateRevoked('MEDV-REVOKE-01', 'مخالفة');
 
         $log = ActivityLog::where('action', 'certificate.revoked')->first();
         $this->assertNotNull($log);

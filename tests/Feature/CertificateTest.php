@@ -87,7 +87,7 @@ class CertificateTest extends TestCase
         $s1 = Certificate::generateSerial();
         $s2 = Certificate::generateSerial();
 
-        $this->assertMatchesRegularExpression('/^MORAD-[A-F0-9]{6}-[A-F0-9]{6}$/', $s1);
+        $this->assertMatchesRegularExpression('/^MEDV-[A-F0-9]{6}-[A-F0-9]{6}$/', $s1);
         $this->assertNotSame($s1, $s2);
     }
 
@@ -191,7 +191,7 @@ class CertificateTest extends TestCase
     public function test_verify_page_shows_valid_certificate(): void
     {
         $cert = Certificate::create([
-            'serial' => 'MORAD-ABC123-DEF456',
+            'serial' => 'MEDV-ABC123-DEF456',
             'user_id' => $this->student->id,
             'course_id' => $this->course->id,
             'student_name' => $this->student->name,
@@ -200,17 +200,17 @@ class CertificateTest extends TestCase
             'issued_at' => now(),
         ]);
 
-        $response = $this->get('/verify/MORAD-ABC123-DEF456');
+        $response = $this->get('/verify/MEDV-ABC123-DEF456');
         $response->assertOk();
         $response->assertSee('شهادة صحيحة وسارية');
         $response->assertSee($this->student->name);
         $response->assertSee('أساسيات التمريض');
-        $response->assertSee('MORAD-ABC123-DEF456');
+        $response->assertSee('MEDV-ABC123-DEF456');
     }
 
     public function test_verify_page_shows_not_found_for_unknown_serial(): void
     {
-        $response = $this->get('/verify/MORAD-XXXXXX-XXXXXX');
+        $response = $this->get('/verify/MEDV-XXXXXX-XXXXXX');
         $response->assertOk();
         $response->assertSee('لا توجد شهادة بهذا الرقم');
     }
@@ -218,7 +218,7 @@ class CertificateTest extends TestCase
     public function test_verify_page_shows_revoked_certificate(): void
     {
         $cert = Certificate::create([
-            'serial' => 'MORAD-REVOKED-000001',
+            'serial' => 'MEDV-REVOKED-000001',
             'user_id' => $this->student->id,
             'course_id' => $this->course->id,
             'student_name' => $this->student->name,
@@ -229,7 +229,7 @@ class CertificateTest extends TestCase
             'revocation_reason' => 'مخالفة شروط الاستخدام',
         ]);
 
-        $response = $this->get('/verify/MORAD-REVOKED-000001');
+        $response = $this->get('/verify/MEDV-REVOKED-000001');
         $response->assertOk();
         $response->assertSee('شهادة ملغاة');
         $response->assertSee('مخالفة شروط الاستخدام');
@@ -237,7 +237,7 @@ class CertificateTest extends TestCase
 
     public function test_verify_page_is_public_without_auth(): void
     {
-        $this->get('/verify/MORAD-ANYTHING')->assertOk();
+        $this->get('/verify/MEDV-ANYTHING')->assertOk();
     }
 
     // ===== الإلغاء =====
@@ -245,7 +245,7 @@ class CertificateTest extends TestCase
     public function test_revoke_certificate(): void
     {
         $cert = Certificate::create([
-            'serial' => 'MORAD-TO-REVOKE-01',
+            'serial' => 'MEDV-TO-REVOKE-01',
             'user_id' => $this->student->id,
             'course_id' => $this->course->id,
             'student_name' => 'طالب',
@@ -267,7 +267,7 @@ class CertificateTest extends TestCase
     public function test_generate_pdf_creates_file(): void
     {
         $cert = Certificate::create([
-            'serial' => 'MORAD-PDF-TEST-01',
+            'serial' => 'MEDV-PDF-TEST-01',
             'user_id' => $this->student->id,
             'course_id' => $this->course->id,
             'student_name' => $this->student->name,
@@ -279,7 +279,7 @@ class CertificateTest extends TestCase
         $path = app(CertificateService::class)->generatePdf($cert);
 
         $this->assertNotNull($path);
-        $this->assertStringEndsWith('certificates/MORAD-PDF-TEST-01.pdf', $path);
+        $this->assertStringEndsWith('certificates/MEDV-PDF-TEST-01.pdf', $path);
         $this->assertFileExists($path);
         $this->assertGreaterThan(1000, filesize($path), 'PDF يجب ألا يكون فارغاً');
 
@@ -291,7 +291,7 @@ class CertificateTest extends TestCase
     public function test_download_revoked_certificate_is_denied(): void
     {
         $cert = Certificate::create([
-            'serial' => 'MORAD-REVOKED-DL',
+            'serial' => 'MEDV-REVOKED-DL',
             'user_id' => $this->student->id,
             'course_id' => $this->course->id,
             'student_name' => 'طالب',
@@ -301,13 +301,13 @@ class CertificateTest extends TestCase
             'revoked_at' => now(),
         ]);
 
-        $this->get('/verify/MORAD-REVOKED-DL/download')->assertStatus(410);
+        $this->get('/verify/MEDV-REVOKED-DL/download')->assertStatus(410);
     }
 
     public function test_download_valid_certificate_returns_pdf(): void
     {
         $cert = Certificate::create([
-            'serial' => 'MORAD-DL-OK-0001',
+            'serial' => 'MEDV-DL-OK-0001',
             'user_id' => $this->student->id,
             'course_id' => $this->course->id,
             'student_name' => $this->student->name,
@@ -316,7 +316,7 @@ class CertificateTest extends TestCase
             'issued_at' => now(),
         ]);
 
-        $response = $this->get('/verify/MORAD-DL-OK-0001/download');
+        $response = $this->get('/verify/MEDV-DL-OK-0001/download');
         $response->assertOk();
         $this->assertStringContainsString('pdf', $response->headers->get('content-type'));
     }
@@ -326,7 +326,7 @@ class CertificateTest extends TestCase
     public function test_student_can_view_my_certificates_page(): void
     {
         Certificate::create([
-            'serial' => 'MORAD-PAGE-TEST-1',
+            'serial' => 'MEDV-PAGE-TEST-1',
             'user_id' => $this->student->id,
             'course_id' => $this->course->id,
             'student_name' => $this->student->name,
@@ -340,7 +340,7 @@ class CertificateTest extends TestCase
             ->assertOk()
             ->assertSee('شهاداتي')
             ->assertSee('أساسيات التمريض')
-            ->assertSee('MORAD-PAGE-TEST-1');
+            ->assertSee('MEDV-PAGE-TEST-1');
     }
 
     public function test_guest_cannot_access_my_certificates(): void

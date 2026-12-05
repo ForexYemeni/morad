@@ -2,13 +2,13 @@
     @if ($exam)
         {{-- رأس الاختبار + المؤقّت --}}
         <div @unless($submitted) wire:poll.1s="tick" @endunless
-             class="mb-6 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 p-5 shadow-sm">
+             class="mb-6 rounded-2xl border border-blue-300/60 bg-gradient-to-r from-blue-50 via-white to-blue-50/50 p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-xl font-extrabold text-slate-800">
                         {{ $exam->title }}
                         @if ($exam->is_final)
-                            <span class="mr-2 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold text-white">اختبار نهائي</span>
+                            <span class="mr-2 rounded-full bg-blue-500 px-3 py-1 text-xs font-bold text-white">اختبار نهائي</span>
                         @endif
                     </h2>
                     <p class="mt-1 text-sm text-slate-500">
@@ -20,7 +20,7 @@
 
                 @unless($submitted)
                     <div class="text-center">
-                        <div class="rounded-xl bg-slate-900 px-6 py-3 font-mono text-3xl font-bold text-amber-400 shadow-lg"
+                        <div class="rounded-xl bg-slate-900 px-6 py-3 font-mono text-3xl font-bold text-blue-400 shadow-lg"
                              id="exam-timer"
                              data-seconds="{{ $secondsLeft }}">
                             {{ sprintf('%02d:%02d', intdiv(max(0, $secondsLeft), 60), max(0, $secondsLeft) % 60) }}

@@ -28,7 +28,7 @@ class StudentPanelProvider extends PanelProvider
             ->id('student')
             ->path('student')
             ->login()
-            ->brandName('لوحة الطالب')
+            ->brandName('Medvion · الطالب')
             ->favicon(asset('favicon.ico'))
             ->colors([
                 'primary' => Color::Indigo,

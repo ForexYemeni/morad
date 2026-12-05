@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div class="mb-6 rounded-2xl border border-amber-200/60 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/40 p-5">
+    <div class="mb-6 rounded-2xl border border-blue-200/60 bg-gradient-to-r from-blue-50/80 via-white to-blue-50/40 p-5">
         <h2 class="text-lg font-bold text-slate-800">🏆 شهاداتي</h2>
         <p class="mt-1 text-sm text-slate-500">
             الشهادات التي حصلت عليها بعد اجتياز الاختبارات النهائية. كل شهادة تحمل رقماً مرجعياً ورمز تحقق.
@@ -7,7 +7,7 @@
     </div>
 
     @if ($certificates->isEmpty())
-        <div class="rounded-2xl border border-dashed border-amber-300 bg-amber-50/50 p-10 text-center">
+        <div class="rounded-2xl border border-dashed border-blue-300 bg-blue-50/50 p-10 text-center">
             <div class="text-5xl">📜</div>
             <h3 class="mt-3 font-bold text-slate-700">لا توجد شهادات بعد</h3>
             <p class="mt-1 text-sm text-slate-500">اجتز الاختبار النهائي لأحد دوراتك لتحصل على شهادتك.</p>
@@ -15,11 +15,11 @@
     @else
         <div class="grid gap-4 md:grid-cols-2">
             @foreach ($certificates as $cert)
-                <div class="rounded-2xl border {{ $cert->isValid() ? 'border-amber-300/70' : 'border-rose-200' }}
+                <div class="rounded-2xl border {{ $cert->isValid() ? 'border-blue-300/70' : 'border-rose-200' }}
                         bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">
                         <div>
-                            <div class="text-xs font-bold text-amber-600">{{ $cert->serial }}</div>
+                            <div class="text-xs font-bold text-blue-600">{{ $cert->serial }}</div>
                             <h3 class="mt-1 text-lg font-extrabold text-slate-800">{{ $cert->course_title }}</h3>
                         </div>
                         <span class="rounded-full px-3 py-1 text-xs font-bold
@@ -40,7 +40,7 @@
                         </a>
                         @if ($cert->isValid())
                             <a href="{{ route('certificates.download', $cert->serial) }}"
-                               class="flex-1 rounded-xl bg-gradient-to-l from-amber-500 to-amber-600 px-4 py-2.5 text-center text-sm font-bold text-white hover:brightness-105">
+                               class="flex-1 rounded-xl bg-gradient-to-l from-blue-500 to-blue-600 px-4 py-2.5 text-center text-sm font-bold text-white hover:brightness-105">
                                 ⬇ تنزيل PDF
                             </a>
                         @endif

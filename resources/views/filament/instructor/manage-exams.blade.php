@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     {{-- نموذج إنشاء/تعديل اختبار --}}
-    <div class="mb-8 rounded-2xl border border-amber-200/60 bg-gradient-to-b from-amber-50/70 to-white p-5 shadow-sm">
+    <div class="mb-8 rounded-2xl border border-blue-200/60 bg-gradient-to-b from-blue-50/70 to-white p-5 shadow-sm">
         <form wire:submit="saveExam">
             {{ $this->form }}
             <div class="mt-4 flex gap-3">

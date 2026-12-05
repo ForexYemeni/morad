@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>تقرير جاهزية الاعتماد — منصة مرابط</title>
+    <title>تقرير جاهزية الاعتماد — Medvion</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'DejaVu Sans', Tahoma, sans-serif; direction: rtl; padding: 14mm; color: #1b2a3f; font-size: 11pt; }
+        body { font-family: 'DejaVu Sans', Tahoma, sans-serif; direction: rtl; padding: 14mm; color: #16336b; font-size: 11pt; }
         .header {
-            background: #0d1b2a;
-            color: #faf7f0;
+            background: #0f2a5c;
+            color: #f4f8fd;
             padding: 8mm;
             border-radius: 6px;
             text-align: center;
@@ -17,35 +17,35 @@
         .header::after {
             content: '';
             position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
-            background: linear-gradient(90deg, #c9a227, #e6c65c, #c9a227);
+            background: linear-gradient(90deg, #2563eb, #14b8a6, #2563eb);
         }
         .header h1 { font-size: 18pt; }
-        .header .sub { color: #e6c65c; font-size: 10pt; margin-top: 2mm; }
+        .header .sub { color: #14b8a6; font-size: 10pt; margin-top: 2mm; }
         .header .date { font-size: 8.5pt; opacity: .7; margin-top: 2mm; }
 
         h2 {
-            font-size: 13pt; color: #0d1b2a; margin-top: 8mm;
-            border-right: 4px solid #c9a227; padding-right: 3mm;
+            font-size: 13pt; color: #0f2a5c; margin-top: 8mm;
+            border-right: 4px solid #2563eb; padding-right: 3mm;
         }
 
         .stats { display: flex; flex-wrap: wrap; gap: 3mm; margin-top: 4mm; }
         .stat {
             flex: 1; min-width: 38mm;
             border: 1px solid #e5e0d0; border-radius: 6px;
-            padding: 4mm; text-align: center; background: #fdfbf6;
+            padding: 4mm; text-align: center; background: #f7fafd;
         }
-        .stat .num { font-size: 18pt; font-weight: 900; color: #c9a227; }
+        .stat .num { font-size: 18pt; font-weight: 900; color: #2563eb; }
         .stat .lbl { font-size: 8.5pt; color: #64748b; margin-top: 1mm; }
 
         table { width: 100%; border-collapse: collapse; margin-top: 4mm; font-size: 9.5pt; }
-        th { background: #0d1b2a; color: #faf7f0; padding: 2.5mm; text-align: right; }
+        th { background: #0f2a5c; color: #f4f8fd; padding: 2.5mm; text-align: right; }
         td { padding: 2.5mm; border-bottom: 1px solid #e5e0d0; }
         tr:nth-child(even) td { background: #faf8f2; }
         .yes { color: #047857; font-weight: bold; }
 
         .note {
             margin-top: 8mm; padding: 4mm;
-            background: #f6f1e4; border-right: 4px solid #c9a227;
+            background: #eef4fd; border-right: 4px solid #2563eb;
             font-size: 9pt; color: #555; line-height: 1.9;
         }
 
@@ -55,7 +55,7 @@
 <body>
     <div class="header">
         <h1>تقرير جاهزية الاعتماد النظامي</h1>
-        <div class="sub">منصة مرابط للتدريب — MORAD LMS</div>
+        <div class="sub">Medvion · التدريب والتأهيل الصحي الرقمي</div>
         <div class="date">تاريخ الإصدار: {{ $stats['generated_at']->locale('ar')->isoFormat('D MMMM YYYY HH:mm') }}</div>
     </div>
 
@@ -105,7 +105,7 @@
     </div>
 
     <div class="footer">
-        وثيقة صادرة إلكترونياً من منصة مرابط للتدريب · تقرير جاهزية اعتماد
+        وثيقة صادرة إلكترونياً من Medvion للتدريب الصحي · تقرير جاهزية اعتماد
     </div>
 </body>
 </html>

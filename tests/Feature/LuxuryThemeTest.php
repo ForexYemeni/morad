@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * اختبارات هوية التصميم الفاخرة الموحدة (مرابط).
+ * اختبارات هوية التصميم الفاخرة الموحدة (Medvion).
  */
 class LuxuryThemeTest extends TestCase
 {
@@ -30,11 +30,11 @@ class LuxuryThemeTest extends TestCase
 
     public function test_luxury_css_file_exists_and_is_not_empty(): void
     {
-        $path = public_path('css/morad-luxury.css');
+        $path = public_path('css/medvion.css');
         $this->assertFileExists($path);
         $this->assertGreaterThan(2000, filesize($path), 'ملف الهوية الفاخرة يجب ألا يكون فارغاً');
         $content = file_get_contents($path);
-        $this->assertStringContainsString('--morad-gold', $content);
+        $this->assertStringContainsString('--mv-blue', $content);
         $this->assertStringContainsString('Tajawal', $content);
     }
 
@@ -43,7 +43,7 @@ class LuxuryThemeTest extends TestCase
         $response = $this->actingAs($this->userWithRole('admin'))->get('/admin');
         $response->assertOk();
         $content = $response->getContent();
-        $this->assertStringContainsString('morad-luxury.css', $content, 'اللوحة يجب أن تحمّل ملف الهوية');
+        $this->assertStringContainsString('medvion.css', $content, 'اللوحة يجب أن تحمّل ملف الهوية');
         $this->assertStringContainsString('Tajawal', $content, 'اللوحة يجب أن تحمّل خط Tajawal');
     }
 
@@ -52,7 +52,7 @@ class LuxuryThemeTest extends TestCase
         $response = $this->actingAs($this->userWithRole('instructor'))->get('/instructor');
         $response->assertOk();
         $content = $response->getContent();
-        $this->assertStringContainsString('morad-luxury.css', $content);
+        $this->assertStringContainsString('medvion.css', $content);
         $this->assertStringContainsString('Tajawal', $content);
     }
 
@@ -61,19 +61,19 @@ class LuxuryThemeTest extends TestCase
         $response = $this->actingAs($this->userWithRole('student'))->get('/student');
         $response->assertOk();
         $content = $response->getContent();
-        $this->assertStringContainsString('morad-luxury.css', $content);
+        $this->assertStringContainsString('medvion.css', $content);
         $this->assertStringContainsString('Tajawal', $content);
     }
 
-    public function test_gold_accent_bar_present_on_all_panels(): void
+    public function test_accent_bar_present_on_all_panels(): void
     {
         foreach (['admin' => 'admin', 'instructor' => 'instructor', 'student' => 'student'] as $path => $role) {
             $response = $this->actingAs($this->userWithRole($role))->get("/{$path}");
             $response->assertOk();
             $this->assertStringContainsString(
-                'c9a227',
+                '2563eb',
                 $response->getContent(),
-                "اللوحة {$path} يجب أن تحتوي على الشريط الذهبي"
+                "اللوحة {$path} يجب أن تحتوي على الشريط الأزرق"
             );
         }
     }
@@ -85,7 +85,7 @@ class LuxuryThemeTest extends TestCase
         $response = $this->actingAs($this->userWithRole('admin'))->get('/admin');
         $response->assertOk();
         $this->assertMatchesRegularExpression(
-            '#css/morad-luxury\.css\?v=[a-f0-9]{32}#',
+            '#css/medvion\.css\?v=[a-f0-9]{32}#',
             $response->getContent(),
             'الرابط يجب أن يحمل بصمة md5 للتحديث'
         );

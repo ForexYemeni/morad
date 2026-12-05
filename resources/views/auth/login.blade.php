@@ -4,12 +4,13 @@
 
             <!-- الشعار والعنوان -->
             <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5"
-                     style="background: linear-gradient(135deg, #6366f1, #a855f7); box-shadow: 0 12px 32px -8px rgba(99,102,241,0.6);">
-                    <span class="text-4xl">🎓</span>
+                <div class="mv-brand">
+                    <div class="mv-mark">M</div>
+                    <span class="mv-name">Medvion</span>
                 </div>
-                <h1 class="text-3xl font-extrabold text-white mb-2">منصة مهارة</h1>
-                <p class="text-slate-400 text-[15px]">سجّل الدخول للمتابعة إلى حسابك</p>
+                <p class="mv-tagline" style="margin-bottom:0">التدريب والتأهيل الصحي الرقمي</p>
+                <h1 class="text-2xl font-extrabold text-white mt-4 mb-2">سجّل الدخول</h1>
+                <p class="text-slate-400 text-[15px]">مرحباً بعودتك — تابع رحلتك المهنية الصحية</p>
             </div>
 
             <!-- البطاقة -->

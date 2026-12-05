@@ -29,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('لوحة إدارة المنصة')
+            ->brandName('Medvion · الإدارة')
             ->favicon(asset('favicon.ico'))
             ->colors([
                 'primary' => Color::Amber,

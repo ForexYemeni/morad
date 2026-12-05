@@ -6,14 +6,14 @@ use Filament\Panel;
 use Filament\View\PanelsRenderHook;
 
 /**
- * هوية التصميم الفاخرة الموحدة للوحات (مرابط).
+ * هوية التصميم الفاخرة الموحدة للوحات (Medvion).
  * تُحمّل الخطوط + ملف CSS الفاخر عبر render hooks.
  */
 trait HasMoradLuxuryTheme
 {
     protected function applyMoradLuxuryTheme(Panel $panel): Panel
     {
-        $cssPath = public_path('css/morad-luxury.css');
+        $cssPath = public_path('css/medvion.css');
         $version = is_file($cssPath) ? md5_file($cssPath) : '1';
 
         // خطوط Tajawal
@@ -26,16 +26,16 @@ trait HasMoradLuxuryTheme
             ]),
         );
 
-        // نظام الهوية الفاخر
+        // نظام الهوية الفاخر (Medvion — أزرق/teal طبي)
         $panel->renderHook(
             PanelsRenderHook::STYLES_AFTER,
-            fn (): string => '<link rel="stylesheet" href="' . asset('css/morad-luxury.css') . '?v=' . $version . '">',
+            fn (): string => '<link rel="stylesheet" href="' . asset('css/medvion.css') . '?v=' . $version . '">',
         );
 
         // شريط ذهبي علوي رفيع
         $panel->renderHook(
             PanelsRenderHook::BODY_START,
-            fn (): string => '<div style="position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,#c9a227,#e6c65c,#c9a227);opacity:.9"></div>',
+            fn (): string => '<div style="position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,#2563eb,#14b8a6,#2563eb);opacity:.9"></div>',
         );
 
         return $panel;

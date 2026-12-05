@@ -30,7 +30,7 @@ class AccreditationReadinessTest extends TestCase
     {
         $response = $this->get('/about');
         $response->assertOk();
-        $response->assertSee('منصة مرابط للتدريب');
+        $response->assertSee('Medvion للتدريب الصحي');
         $response->assertSee('دورات احترافية');
         $response->assertSee('شهادات موثّقة');
         $response->assertSee('/terms');
@@ -153,6 +153,6 @@ class AccreditationReadinessTest extends TestCase
 
     public function test_verify_endpoint_still_public(): void
     {
-        $this->get('/verify/MORAD-NONE-ATALL')->assertOk();
+        $this->get('/verify/MEDV-NONE-ATALL')->assertOk();
     }
 }

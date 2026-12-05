@@ -1,7 +1,7 @@
 <x-filament-panels::page>
     <div class="mx-auto max-w-2xl">
         {{-- حالة الربط --}}
-        <div class="rounded-2xl border {{ $isLinked ? 'border-emerald-300 bg-emerald-50/70' : 'border-amber-300/70 bg-amber-50/60' }}
+        <div class="rounded-2xl border {{ $isLinked ? 'border-emerald-300 bg-emerald-50/70' : 'border-blue-300/70 bg-blue-50/60' }}
                 p-6 shadow-sm">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -40,7 +40,7 @@
 
                 @if ($linkCode)
                     <div class="mt-5 rounded-xl bg-slate-900 p-6 text-center">
-                        <div class="text-xs text-amber-400">كود الربط</div>
+                        <div class="text-xs text-blue-400">كود الربط</div>
                         <div class="mt-2 font-mono text-4xl font-black tracking-[0.3em] text-white">
                             {{ $linkCode }}
                         </div>

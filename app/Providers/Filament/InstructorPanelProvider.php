@@ -28,7 +28,7 @@ class InstructorPanelProvider extends PanelProvider
             ->id('instructor')
             ->path('instructor')
             ->login()
-            ->brandName('لوحة المدرب')
+            ->brandName('Medvion · المدرب')
             ->favicon(asset('favicon.ico'))
             ->colors([
                 'primary' => Color::Teal,

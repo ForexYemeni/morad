@@ -1,0 +1,299 @@
+/* ============================================================
+   Medvion — هوية التصميم الداخلية الفاخرة
+   التدريب والتأهيل الصحي الرقمي · Digital Health Training
+   نظام تصميم موحّد للوحات الثلاث (إدارة / مدرب / طالب)
+   الألوان: أزرق ملكي + أخضر طبي (Teal) — مستوحى من الهوية الطبية
+   ============================================================ */
+
+:root {
+    --mv-blue: #1d4ed8;
+    --mv-blue-deep: #1e3a8a;
+    --mv-blue-royal: #2563eb;
+    --mv-navy: #0f2a5c;
+    --mv-navy-2: #16336b;
+    --mv-teal: #0d9488;
+    --mv-teal-bright: #14b8a6;
+    --mv-emerald: #10b981;
+    --mv-teal-soft: rgba(13, 148, 136, 0.12);
+    --mv-blue-soft: rgba(37, 99, 235, 0.10);
+    --mv-line: rgba(37, 99, 235, 0.18);
+    --mv-ice: #f4f8fd;
+    --mv-ink: #0f172a;
+    --mv-shadow: 0 10px 40px -12px rgba(15, 42, 92, 0.28);
+    --mv-radius: 14px;
+    --mv-font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+    --mv-grad: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0d9488 100%);
+    --mv-grad-btn: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+}
+
+/* ---------- الخطوط ---------- */
+html,
+body,
+.font-sans,
+input, select, textarea, button {
+    font-family: var(--mv-font) !important;
+}
+
+/* ---------- خلفية الصفحة العامة ---------- */
+body {
+    background:
+        radial-gradient(1200px 600px at 100% -10%, rgba(37, 99, 235, 0.07), transparent 55%),
+        radial-gradient(900px 500px at -10% 110%, rgba(13, 148, 136, 0.08), transparent 50%),
+        var(--mv-ice) !important;
+}
+
+/* ---------- الشعار / البراند ---------- */
+aside .fi-sidebar-brand,
+.fi-topbar-brand {
+    gap: 0.7rem !important;
+}
+
+/* ---------- الشريط الجانبي ---------- */
+aside.fi-sidebar {
+    background: linear-gradient(180deg, var(--mv-navy) 0%, var(--mv-navy-2) 100%) !important;
+    border-left: 1px solid rgba(20, 184, 166, 0.28) !important;
+}
+
+aside.fi-sidebar .fi-sidebar-item-label,
+aside.fi-sidebar .fi-sidebar-group-label {
+    color: rgba(244, 248, 253, 0.84) !important;
+}
+
+aside.fi-sidebar a.fi-sidebar-item-btn:hover,
+aside.fi-sidebar button.fi-sidebar-item-btn:hover {
+    background: rgba(20, 184, 166, 0.14) !important;
+}
+
+aside.fi-sidebar .fi-sidebar-item-btn.fi-active {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.35), rgba(20, 184, 166, 0.12)) !important;
+    box-shadow: inset 3px 0 0 var(--mv-teal-bright) !important;
+    color: #fff !important;
+}
+
+aside.fi-sidebar .fi-sidebar-item-btn.fi-active .fi-sidebar-item-label {
+    color: #5eead4 !important;
+    font-weight: 700 !important;
+}
+
+/* ---------- الهيدر ---------- */
+header.fi-topbar {
+    background: rgba(255, 255, 255, 0.86) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid var(--mv-line) !important;
+    box-shadow: 0 1px 0 rgba(15, 42, 92, 0.04), 0 8px 30px -20px rgba(15, 42, 92, 0.4) !important;
+}
+
+/* ---------- البطاقات والحواف ---------- */
+.fi-section,
+.fi-card {
+    border-radius: var(--mv-radius) !important;
+    border: 1px solid rgba(15, 42, 92, 0.07) !important;
+    box-shadow: var(--mv-shadow) !important;
+    background: #fff !important;
+    overflow: hidden;
+}
+
+.fi-section-header,
+.fi-card-header {
+    border-bottom: 1px solid var(--mv-line) !important;
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.05), transparent) !important;
+}
+
+/* ---------- عناوين الصفحات ---------- */
+h1.fi-header-heading,
+.fi-page-title {
+    color: var(--mv-navy) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- الأزرار الأساسية ---------- */
+button.fi-btn,
+a.fi-btn,
+.fi-btn-primary {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+}
+
+button.fi-btn-primary,
+a.fi-btn-primary,
+button[type="submit"].fi-btn {
+    background: var(--mv-grad-btn) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 6px 18px -8px rgba(37, 99, 235, 0.65) !important;
+}
+
+button.fi-btn-primary:hover,
+a.fi-btn-primary:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.75) !important;
+    filter: brightness(1.06) !important;
+}
+
+/* أزرار التأكيد (نجاح/طبي) بلون teal */
+button.fi-btn-success,
+a.fi-btn-success {
+    background: linear-gradient(135deg, #0d9488, #10b981) !important;
+    box-shadow: 0 6px 18px -8px rgba(13, 148, 136, 0.6) !important;
+}
+
+/* ---------- الجداول ---------- */
+table.fi-table {
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+table.fi-table thead th {
+    background: linear-gradient(180deg, #eef4fd, #e3edfb) !important;
+    color: var(--mv-navy) !important;
+    font-weight: 800 !important;
+    border-bottom: 2px solid var(--mv-line) !important;
+    font-size: 0.86rem;
+}
+
+table.fi-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+table.fi-table tbody tr:hover {
+    background: rgba(37, 99, 235, 0.05) !important;
+}
+
+/* ---------- الحقول ---------- */
+.fi-input-wrp input,
+.fi-select-wrp select,
+textarea {
+    border-radius: 10px !important;
+    border-color: rgba(15, 42, 92, 0.14) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.fi-input-wrp input:focus,
+.fi-select-wrp select:focus,
+textarea:focus {
+    border-color: var(--mv-blue-royal) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15) !important;
+}
+
+label.fi-field-label {
+    color: var(--mv-navy) !important;
+    font-weight: 700 !important;
+}
+
+/* ---------- الشارات (Badges) ---------- */
+.fi-badge {
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+}
+
+/* ---------- شريط الإحصائيات (Widgets) ---------- */
+.fi-widget {
+    border-radius: var(--mv-radius) !important;
+    border: 1px solid rgba(15, 42, 92, 0.07) !important;
+    box-shadow: var(--mv-shadow) !important;
+    background:
+        linear-gradient(180deg, rgba(37, 99, 235, 0.04), transparent 45%),
+        #fff !important;
+}
+
+/* ---------- الحوارات (Modals) ---------- */
+.fi-modal {
+    border-radius: 18px !important;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(15, 42, 92, 0.45) !important;
+    border: 1px solid rgba(37, 99, 235, 0.25) !important;
+}
+
+/* ---------- علامات التبويب ---------- */
+nav.fi-tabs {
+    border-bottom: 2px solid var(--mv-line) !important;
+}
+
+nav.fi-tabs button.fi-tab {
+    font-weight: 700 !important;
+    color: rgba(15, 42, 92, 0.55) !important;
+}
+
+nav.fi-tabs button.fi-tab.fi-active {
+    color: var(--mv-navy) !important;
+    box-shadow: inset 0 -3px 0 var(--mv-teal) !important;
+}
+
+/* ---------- التنقل بين الصفحات ---------- */
+nav.fi-pagination {
+    gap: 6px;
+}
+
+nav.fi-pagination a,
+nav.fi-pagination button {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(15, 42, 92, 0.1) !important;
+}
+
+nav.fi-pagination .fi-active,
+nav.fi-pagination a[aria-current="page"] {
+    background: var(--mv-grad-btn) !important;
+    color: #fff !important;
+    border-color: transparent !important;
+}
+
+/* ---------- شريط التقدم ---------- */
+progress,
+.fi-progress-bar,
+[data-progress] {
+    border-radius: 999px !important;
+}
+
+/* ---------- رسالة فارغة ---------- */
+.fi-empty-state {
+    border-radius: var(--mv-radius) !important;
+    border: 1px dashed var(--mv-line) !important;
+    background: rgba(37, 99, 235, 0.04) !important;
+}
+
+/* ---------- شاشة تسجيل الدخول الخاصة باللوحات ---------- */
+.fi-simple-page {
+    background:
+        radial-gradient(900px 500px at 80% -10%, rgba(37, 99, 235, 0.12), transparent 55%),
+        radial-gradient(700px 480px at 0% 110%, rgba(13, 148, 136, 0.12), transparent 50%),
+        var(--mv-ice) !important;
+}
+
+.fi-simple-card {
+    border-radius: 20px !important;
+    border: 1px solid rgba(37, 99, 235, 0.22) !important;
+    box-shadow: 0 30px 80px -24px rgba(15, 42, 92, 0.4) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(10px);
+}
+
+/* ---------- البراند في الشريط الجانبي ---------- */
+.fi-sidebar-brand-name {
+    background: linear-gradient(90deg, #5eead4, #93c5fd, #ffffff);
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    font-weight: 800 !important;
+    font-size: 1.05rem;
+}
+
+/* ---------- شارة نبض القلب الطبية (علامة مائية خفيفة) ---------- */
+.fi-header-heading::after {
+    content: '♥';
+    color: var(--mv-teal);
+    font-size: 0.65em;
+    margin-right: 8px;
+    opacity: 0.75;
+}
+
+/* ---------- دعم الوضع الليلي (لو مُفعّل لاحقاً) ---------- */
+.dark body,
+.dark {
+    --mv-ice: #0b1a33;
+}

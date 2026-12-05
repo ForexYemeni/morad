@@ -56,12 +56,12 @@ class Certificate extends Model
     }
 
     /**
-     * توليد رقم مرجعي فريد: MORAD-XXXXX-XXXXX
+     * توليد رقم مرجعي فريد: MEDV-XXXXXX-XXXXXX
      */
     public static function generateSerial(): string
     {
         do {
-            $serial = 'MORAD-' . strtoupper(bin2hex(random_bytes(3))) . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $serial = 'MEDV-' . strtoupper(bin2hex(random_bytes(3))) . '-' . strtoupper(bin2hex(random_bytes(3)));
         } while (static::where('serial', $serial)->exists());
 
         return $serial;

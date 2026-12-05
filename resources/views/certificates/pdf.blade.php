@@ -12,13 +12,13 @@
             width: 297mm;
             height: 210mm;
             position: relative;
-            background: #fdfbf6;
+            background: #f7fafd;
         }
         .frame {
             position: absolute;
             inset: 8mm;
-            border: 3px solid #c9a227;
-            outline: 1px solid #c9a227;
+            border: 3px solid #2563eb;
+            outline: 1px solid #2563eb;
             outline-offset: 3px;
         }
         .inner {
@@ -36,7 +36,7 @@
         .title {
             font-size: 30pt;
             font-weight: 900;
-            color: #0d1b2a;
+            color: #0f2a5c;
             margin-top: 6mm;
             letter-spacing: 4px;
         }
@@ -48,7 +48,7 @@
         .line {
             width: 60mm;
             height: 2px;
-            background: linear-gradient(90deg, transparent, #c9a227, transparent);
+            background: linear-gradient(90deg, transparent, #2563eb, transparent);
             margin: 5mm auto;
         }
         .presented {
@@ -59,15 +59,15 @@
         .student {
             font-size: 26pt;
             font-weight: 900;
-            color: #0d1b2a;
+            color: #0f2a5c;
             margin-top: 3mm;
-            border-bottom: 2px solid #c9a227;
+            border-bottom: 2px solid #2563eb;
             display: inline-block;
             padding: 0 10mm 2mm;
         }
         .course {
             font-size: 15pt;
-            color: #1b2a3f;
+            color: #16336b;
             margin-top: 6mm;
             font-weight: bold;
         }
@@ -79,8 +79,8 @@
         }
         .score {
             display: inline-block;
-            background: #0d1b2a;
-            color: #e6c65c;
+            background: #0f2a5c;
+            color: #14b8a6;
             font-weight: bold;
             padding: 2mm 8mm;
             border-radius: 20px;
@@ -106,7 +106,7 @@
             font-family: monospace;
             font-size: 11pt;
             font-weight: bold;
-            color: #0d1b2a;
+            color: #0f2a5c;
             letter-spacing: 1px;
         }
         .qr {
@@ -124,7 +124,7 @@
             position: absolute;
             width: 30mm;
             height: 30mm;
-            border-color: #c9a227;
+            border-color: #2563eb;
             border-style: solid;
         }
         .c1 { top: 10mm; right: 10mm; border-width: 4px 0 0 4px; }
@@ -141,7 +141,7 @@
     <div class="gold-corner c4"></div>
 
     <div class="inner">
-        <div class="brand">منصة مرابط للتدريب — MORAD LMS</div>
+        <div class="brand">Medvion · التدريب والتأهيل الصحي الرقمي</div>
         <div class="title">شهادة إتمام</div>
         <div class="subtitle">Certificate of Completion</div>
         <div class="line"></div>

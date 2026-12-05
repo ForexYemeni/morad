@@ -3,32 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>شروط الاستخدام — منصة مرابط</title>
+    <title>شروط الاستخدام — Medvion</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Tajawal', Tahoma, sans-serif; background: #faf7f0; color: #1b2a3f; }
-        .hero { background: linear-gradient(135deg,#0d1b2a,#1b2a3f); color: #faf7f0; padding: 44px 20px; text-align: center; position: relative; }
-        .hero::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background: linear-gradient(90deg,#c9a227,#e6c65c,#c9a227); }
+        body { font-family: 'Tajawal', Tahoma, sans-serif; background: #f4f8fd; color: #16336b; }
+        .hero { background: linear-gradient(135deg,#0f2a5c,#16336b); color: #f4f8fd; padding: 44px 20px; text-align: center; position: relative; }
+        .hero::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background: linear-gradient(90deg,#2563eb,#14b8a6,#2563eb); }
         .hero h1 { font-size: 28px; font-weight: 900; }
         .hero p { opacity: .75; margin-top: 6px; font-size: 14px; }
         .doc { max-width: 800px; margin: 36px auto; padding: 0 20px 60px; }
-        .doc h2 { color: #0d1b2a; font-size: 18px; margin-top: 30px; border-right: 4px solid #c9a227; padding-right: 12px; }
+        .doc h2 { color: #0f2a5c; font-size: 18px; margin-top: 30px; border-right: 4px solid #2563eb; padding-right: 12px; }
         .doc p, .doc li { line-height: 2; color: #475569; margin-top: 10px; font-size: 15px; }
         .doc ul { padding-right: 22px; }
-        .back { display: inline-block; margin-top: 36px; color: #c9a227; font-weight: 700; text-decoration: none; }
+        .back { display: inline-block; margin-top: 36px; color: #2563eb; font-weight: 700; text-decoration: none; }
         .meta { text-align: center; color: #94a3b8; font-size: 13px; margin-top: 8px; }
     </style>
 </head>
 <body>
     <div class="hero">
         <h1>شروط الاستخدام</h1>
-        <p>منصة مرابط للتدريب — آخر تحديث: ديسمبر 2026</p>
+        <p>Medvion للتدريب الصحي — آخر تحديث: ديسمبر 2026</p>
     </div>
 
     <div class="doc">
         <h2>1. قبول الشروط</h2>
-        <p>باستخدامك منصة مرابط للتدريب فإنك توافق على هذه الشروط. إذا كنت لا توافق على أي بند، يُرجى عدم استخدام المنصة.</p>
+        <p>باستخدامك Medvion للتدريب الصحي فإنك توافق على هذه الشروط. إذا كنت لا توافق على أي بند، يُرجى عدم استخدام المنصة.</p>
 
         <h2>2. الحساب والهوية</h2>
         <ul>
@@ -67,7 +67,7 @@
         <p>يحق للمنصة تحديث هذه الشروط في أي وقت، ويسري التعديل من تاريخ النشر مع إشعار المستخدمين بالتغييرات الجوهرية.</p>
 
         <a class="back" href="/about">→ العودة للمنصة</a>
-        <p class="meta">منصة مرابط للتدريب · شروط استخدام رسمية</p>
+        <p class="meta">Medvion للتدريب الصحي · شروط استخدام رسمية</p>
     </div>
 </body>
 </html>

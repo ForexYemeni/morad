@@ -5,28 +5,28 @@
     <title>السجل الأكاديمي — {{ $student->name }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'DejaVu Sans', Tahoma, sans-serif; direction: rtl; padding: 15mm; color: #1b2a3f; font-size: 11pt; }
+        body { font-family: 'DejaVu Sans', Tahoma, sans-serif; direction: rtl; padding: 15mm; color: #16336b; font-size: 11pt; }
         .header {
-            border-bottom: 3px solid #c9a227;
+            border-bottom: 3px solid #2563eb;
             padding-bottom: 8mm;
             margin-bottom: 8mm;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        .header h1 { font-size: 18pt; color: #0d1b2a; }
+        .header h1 { font-size: 18pt; color: #0f2a5c; }
         .header .meta { font-size: 9pt; color: #666; text-align: left; }
         .section { margin-bottom: 7mm; }
         .section h2 {
             font-size: 13pt;
-            color: #0d1b2a;
-            background: #f6f1e4;
-            border-right: 4px solid #c9a227;
+            color: #0f2a5c;
+            background: #eef4fd;
+            border-right: 4px solid #2563eb;
             padding: 3mm 4mm;
             margin-bottom: 3mm;
         }
         table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
-        th { background: #0d1b2a; color: #faf7f0; padding: 2.5mm; text-align: right; }
+        th { background: #0f2a5c; color: #f4f8fd; padding: 2.5mm; text-align: right; }
         td { padding: 2.2mm; border-bottom: 1px solid #e5e0d0; }
         tr:nth-child(even) td { background: #faf8f2; }
         .badge { display: inline-block; padding: 0.5mm 2.5mm; border-radius: 8px; font-size: 8.5pt; font-weight: bold; }
@@ -41,7 +41,7 @@
     <div class="header">
         <div>
             <h1>السجل الأكاديمي الكامل</h1>
-            <div style="color:#c9a227;font-weight:bold;font-size:10pt;margin-top:2mm">منصة مرابط للتدريب — MORAD LMS</div>
+            <div style="color:#2563eb;font-weight:bold;font-size:10pt;margin-top:2mm">Medvion · التدريب والتأهيل الصحي الرقمي</div>
         </div>
         <div class="meta">
             تاريخ التصدير: {{ $exported_at->locale('ar')->isoFormat('D MMMM YYYY HH:mm') }}<br>
@@ -146,7 +146,7 @@
     </div>
 
     <div class="footer">
-        وثيقة صادرة إلكترونياً من منصة مرابط للتدريب · للتحقق من الشهادات: /verify/{الرقم المرجعي}
+        وثيقة صادرة إلكترونياً من Medvion للتدريب الصحي · للتحقق من الشهادات: /verify/{الرقم المرجعي}
     </div>
 </body>
 </html>
