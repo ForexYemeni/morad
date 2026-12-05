@@ -25,3 +25,17 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// تقديم ملفات الدروس التعليمية بشكل محمي
+Route::get('/attachments/{attachment}', [\App\Http\Controllers\LessonAttachmentController::class, 'show'])
+    ->middleware(['auth', 'active'])
+    ->name('attachments.show');
+
+// رفع وحذف مرفقات الدروس (لمن يملك صلاحية إدارة المحتوى)
+Route::post('/lessons/{lesson}/attachments', [\App\Http\Controllers\LessonAttachmentUploadController::class, 'store'])
+    ->middleware(['auth', 'active'])
+    ->name('lessons.attachments.store');
+
+Route::delete('/lessons/{lesson}/attachments/{attachment}', [\App\Http\Controllers\LessonAttachmentUploadController::class, 'destroy'])
+    ->middleware(['auth', 'active'])
+    ->name('lessons.attachments.destroy');

@@ -24,8 +24,9 @@ class LessonForm
                             ->options(
                                 CourseModule::with('course')
                                     ->get()
-                                    ->map(fn ($m) => [$m->id => $m->course?->title.' — '.$m->title])
-                                    ->flatten(1)
+                                    ->mapWithKeys(fn ($m) => [
+                                        $m->id => ($m->course?->title ?? '—').' — '.$m->title,
+                                    ])
                                     ->toArray()
                             )
                             ->required()

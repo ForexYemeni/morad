@@ -79,7 +79,8 @@ class LessonsTable
                     DeleteBulkAction::make()->label('حذف المحدد'),
                 ]),
             ])
-            ->defaultSort('created_at', 'desc')
+            ->reorderable('position')
+            ->defaultSort('position')
             ->searchOnBlur();
     }
 }
