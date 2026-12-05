@@ -108,4 +108,9 @@ class Course extends Model
     {
         return $query->where('status', CourseStatus::Published);
     }
+
+    public function exams(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Exam::class);
+    }
 }

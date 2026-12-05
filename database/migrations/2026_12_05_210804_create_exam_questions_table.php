@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('exam_questions', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('exam_id')->constrained()->cascadeOnDelete();
+            $table->string('type')->default('mcq'); // mcq | true_false | short_text
+            $table->text('question');
+            $table->json('options')->nullable(); // للمultiple choice
+            $table->text('correct_answer'); // الإجابة النموذجية
+            $table->unsignedInteger('points')->default(1);
+            $table->unsignedInteger('position')->default(0);
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->index(['exam_id', 'position']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('exam_questions');
+    }
+};

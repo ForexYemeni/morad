@@ -43,3 +43,8 @@ Route::post('/lessons/{lesson}/incomplete', [\App\Http\Controllers\LessonProgres
 
 Route::post('/lessons/{lesson}/watch-time', [\App\Http\Controllers\LessonProgressController::class, 'watchTime'])
     ->middleware(['auth', 'active'])->name('lessons.watch-time');
+
+// ===== مسار أخذ الاختبار (يوجّه إلى مشغّل Filament) — /student/my-exams يُسجَّل تلقائياً من Filament =====
+Route::middleware(['auth', 'active'])->prefix('student')->group(function () {
+    Route::get('/exams/{exam}', [\App\Http\Controllers\ExamPageController::class, 'take'])->name('student.exams.take');
+});
