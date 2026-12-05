@@ -23,10 +23,16 @@ if [ -z "$APP_KEY" ]; then
     exit 1
 fi
 
+echo "==> نشر أصول Filament (CSS/JS)..."
+php artisan filament:assets || echo "تحذير: فشل نشر الأصول"
+
 echo "==> تشغيل الترحيلات..."
 php artisan migrate --force || {
     echo "تحذير: فشل الترحيل — تحقق من اتصال قاعدة البيانات (DATABASE_URL)"
 }
+
+echo "==> بذر البيانات (أدوار + مدير)..."
+php artisan db:seed --force || echo "تحذير: فشل البذر"
 
 echo "==> تجهيز الكاش..."
 php artisan config:cache || true

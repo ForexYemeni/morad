@@ -60,6 +60,12 @@ COPY . .
 # نسخ الأصول المبناء من المرحلة الأولى
 COPY --from=assets /app/public/build public/build
 
+# نشر أصول Filament (CSS/JS) — تحتاج مفتاح مؤقت للبناء فقط
+RUN cp .env.example .env 2>/dev/null || true \
+    && php artisan key:generate --force 2>/dev/null || true \
+    && php artisan filament:assets 2>/dev/null || true \
+    && rm -f .env
+
 # الصلاحيات والمجلدات المطلوبة
 RUN mkdir -p \
         storage/framework/cache \
