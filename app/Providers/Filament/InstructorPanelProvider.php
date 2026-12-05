@@ -39,7 +39,7 @@ class InstructorPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Instructor/Widgets'), for: 'App\\Filament\\Instructor\\Widgets')
             ->widgets([
-                AccountWidget::class,
+                \App\Filament\Instructor\Widgets\InstructorStats::class,
             ])
             ->middleware([
                 EncryptCookies::class,
