@@ -32,8 +32,9 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Medvion · الإدارة')
             ->favicon(asset('favicon.ico'))
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Blue,
                 'danger' => Color::Rose,
+                'success' => Color::Teal,
             ])
             ->darkMode(false)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')

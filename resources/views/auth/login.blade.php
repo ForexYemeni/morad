@@ -9,7 +9,8 @@
                     <span class="mv-name">Medvion</span>
                 </div>
                 <p class="mv-tagline" style="margin-bottom:0">التدريب والتأهيل الصحي الرقمي</p>
-                <h1 class="text-2xl font-extrabold text-white mt-4 mb-2">سجّل الدخول</h1>
+                @include('partials.ecg-pulse')
+                <h1 class="text-2xl font-extrabold text-white mt-2 mb-2">سجّل الدخول</h1>
                 <p class="text-slate-400 text-[15px]">مرحباً بعودتك — تابع رحلتك المهنية الصحية</p>
             </div>
 

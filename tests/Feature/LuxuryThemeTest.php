@@ -90,4 +90,56 @@ class LuxuryThemeTest extends TestCase
             'الرابط يجب أن يحمل بصمة md5 للتحديث'
         );
     }
+
+    public function test_login_page_has_animated_ecg_heartbeat(): void
+    {
+        $response = $this->get('/login');
+        $response->assertOk();
+        $content = $response->getContent();
+
+        $this->assertStringContainsString('ecg-wrap', $content, 'صفحة الدخول يجب أن تتضمن خط ECG');
+        $this->assertStringContainsString('stroke-dashoffset', $content, 'الرسم المتحرك لخط النبض مطلوب');
+        $this->assertStringContainsString('mvHeartbeat', $content, 'نبض الشعار المتحرك مطلوب');
+        $this->assertStringContainsString('animateMotion', $content, 'النقطة النابضة مطلوبة');
+    }
+
+    public function test_register_page_has_animated_ecg_heartbeat(): void
+    {
+        $response = $this->get('/register');
+        $response->assertOk();
+        $content = $response->getContent();
+
+        $this->assertStringContainsString('ecg-wrap', $content, 'صفحة التسجيل يجب أن تتضمن خط ECG');
+        $this->assertStringContainsString('stroke-dashoffset', $content);
+        $this->assertStringContainsString('mvHeartbeat', $content);
+    }
+
+    public function test_guest_layout_has_footer_ecg_line(): void
+    {
+        $response = $this->get('/login');
+        $this->assertStringContainsString('ecg-footer', $response->getContent());
+    }
+
+    public function test_admin_panel_primary_color_is_medvion_blue(): void
+    {
+        $provider = file_get_contents(app_path('Providers/Filament/AdminPanelProvider.php'));
+        $this->assertStringContainsString('Color::Blue', $provider, 'الإدارة يجب أن تستخدم الأزرق Medvion');
+        $this->assertStringNotContainsString('Color::Amber', $provider, 'لا يجوز استخدام اللون القديم Amber');
+    }
+
+    public function test_all_panels_use_medvion_color_family(): void
+    {
+        $admin = file_get_contents(app_path('Providers/Filament/AdminPanelProvider.php'));
+        $instructor = file_get_contents(app_path('Providers/Filament/InstructorPanelProvider.php'));
+        $student = file_get_contents(app_path('Providers/Filament/StudentPanelProvider.php'));
+
+        $this->assertStringContainsString('Color::Blue', $admin);
+        $this->assertStringContainsString('Color::Teal', $instructor);
+        $this->assertStringContainsString('Color::Blue', $student);
+
+        foreach ([$admin, $instructor, $student] as $provider) {
+            $this->assertStringNotContainsString('Color::Amber', $provider);
+            $this->assertStringNotContainsString('Color::Indigo', $provider);
+        }
+    }
 }

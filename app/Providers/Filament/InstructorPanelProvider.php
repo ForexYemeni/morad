@@ -32,6 +32,7 @@ class InstructorPanelProvider extends PanelProvider
             ->favicon(asset('favicon.ico'))
             ->colors([
                 'primary' => Color::Teal,
+                'success' => Color::Emerald,
             ])
             ->darkMode(false)
             ->discoverResources(in: app_path('Filament/Instructor/Resources'), for: 'App\\Filament\\Instructor\\Resources')

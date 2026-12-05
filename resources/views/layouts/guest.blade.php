@@ -246,6 +246,58 @@
                 box-shadow: 0 0 8px #14b8a6;
             }
 
+
+            /* ===== نبض القلب الطبي المتحرك (ECG) ===== */
+            .ecg-wrap {
+                width: 100%;
+                max-width: 420px;
+                margin: 18px auto 6px;
+                opacity: 0.95;
+                filter: drop-shadow(0 0 10px rgba(20, 184, 166, 0.35));
+            }
+            .ecg-svg {
+                width: 100%;
+                height: 64px;
+                display: block;
+                overflow: visible;
+            }
+            .ecg-dot {
+                filter: drop-shadow(0 0 6px #14b8a6);
+            }
+
+            /* نبض الشعار (قلب ينبض) */
+            .mv-mark {
+                animation: mvHeartbeat 1.6s ease-in-out infinite;
+                transform-origin: center center;
+            }
+            @keyframes mvHeartbeat {
+                0%, 100% { transform: scale(1); }
+                14% { transform: scale(1.08); }
+                28% { transform: scale(1); }
+                42% { transform: scale(1.06); }
+                56% { transform: scale(1); }
+            }
+
+            /* النقطة المضيئة على الشعار */
+            .mv-mark::after {
+                animation: mvDotPulse 1.6s ease-in-out infinite;
+            }
+            @keyframes mvDotPulse {
+                0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(20,184,166,0.6); }
+                28% { transform: scale(1.25); box-shadow: 0 0 0 6px rgba(20,184,166,0); }
+                56% { transform: scale(1); box-shadow: 0 0 0 0 rgba(20,184,166,0); }
+            }
+
+            .ecg-footer {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                pointer-events: none;
+                opacity: 0.7;
+                z-index: 0;
+            }
+
             .fade-in {
                 animation: fadeUp 0.6s ease both;
             }
@@ -258,6 +310,18 @@
     <body class="antialiased">
         <div class="glow glow-1"></div>
         <div class="glow glow-2"></div>
+
+        {{-- شريط نبض سفلي دائم (زخرفة طبية) --}}
+        <div class="ecg-footer" aria-hidden="true">
+            <svg viewBox="0 0 1200 60" preserveAspectRatio="none" width="100%" height="46">
+                <path d="M0,30 H420 L440,30 L456,8 L472,52 L488,18 L498,30 H700 L720,30 L736,6 L752,54 L768,30 H1200"
+                      fill="none" stroke="rgba(20,184,166,0.35)" stroke-width="2"
+                      stroke-dasharray="1600" stroke-dashoffset="1600">
+                    <animate attributeName="stroke-dashoffset" values="1600;0;0;-1600"
+                             keyTimes="0;0.55;0.8;1" dur="5s" repeatCount="indefinite" />
+                </path>
+            </svg>
+        </div>
 
         {{ $slot }}
 

@@ -10,6 +10,7 @@
                 </div>
                 <h1 class="text-3xl font-extrabold text-white mb-2">إنشاء حساب جديد</h1>
                 <p class="text-slate-400 text-[15px]">انضم إلى Medvion — التدريب والتأهيل الصحي الرقمي</p>
+                @include('partials.ecg-pulse')
             </div>
 
             <!-- البطاقة -->

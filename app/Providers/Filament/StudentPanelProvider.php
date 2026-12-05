@@ -31,7 +31,8 @@ class StudentPanelProvider extends PanelProvider
             ->brandName('Medvion · الطالب')
             ->favicon(asset('favicon.ico'))
             ->colors([
-                'primary' => Color::Indigo,
+                'primary' => Color::Blue,
+                'success' => Color::Teal,
             ])
             ->darkMode(false)
             ->discoverResources(in: app_path('Filament/Student/Resources'), for: 'App\\Filament\\Student\\Resources')
