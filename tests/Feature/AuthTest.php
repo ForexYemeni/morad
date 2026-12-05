@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -66,7 +68,7 @@ class AuthTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->post('/logout')->assertRedirect('/');
+        $this->actingAs($user)->post('/logout')->assertRedirect('/login');
         $this->assertGuest();
     }
 
@@ -99,5 +101,48 @@ class AuthTest extends TestCase
 
             $this->app['auth']->logout();
         }
+    }
+
+    // ===== تسجيل الخروج من لوحات Filament → الصفحة الرئيسية /login =====
+
+    public function test_admin_logout_opens_main_login_page(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create(['role_id' => Role::where('slug', 'admin')->first()->id]);
+
+        $response = $this->actingAs($admin)->post('/admin/logout');
+
+        $response->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_student_panel_logout_opens_main_login_page(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $student = User::factory()->create(['role_id' => Role::where('slug', 'student')->first()->id]);
+
+        $response = $this->actingAs($student)->post('/student/logout');
+
+        $response->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_instructor_panel_logout_opens_main_login_page(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $instructor = User::factory()->create(['role_id' => Role::where('slug', 'instructor')->first()->id]);
+
+        $response = $this->actingAs($instructor)->post('/instructor/logout');
+
+        $response->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_guest_logout_opens_main_login_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/logout')->assertRedirect('/login');
+        $this->assertGuest();
     }
 }

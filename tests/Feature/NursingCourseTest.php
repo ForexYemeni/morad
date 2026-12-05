@@ -148,7 +148,7 @@ class NursingCourseTest extends TestCase
     {
         $user = $this->makeStudent();
         $response = $this->actingAs($user)->post('/logout');
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
     }
 }
