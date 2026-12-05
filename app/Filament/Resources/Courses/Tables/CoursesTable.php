@@ -107,6 +107,7 @@ class CoursesTable
                     ]),
             ])
             ->actions([
+                \Filament\Actions\ViewAction::make()->label('معاينة'),
                 EditAction::make()->label('تعديل'),
             ])
             ->toolbarActions([

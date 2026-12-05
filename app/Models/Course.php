@@ -9,10 +9,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Course extends Model
 {
     use SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::creating(function (Course $course): void {
+            if (blank($course->slug)) {
+                $base = Str::slug($course->title) ?: 'course';
+                $slug = $base;
+                $i = 1;
+                while (static::withoutTrashed()->where('slug', $slug)->exists()) {
+                    $slug = $base.'-'.$i++;
+                }
+                $course->slug = $slug;
+            }
+        });
+    }
 
     protected $fillable = [
         'title', 'slug', 'short_description', 'detailed_description', 'cover_image',
