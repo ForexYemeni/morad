@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // الثقة بالبروكسي خلف المعاينة (لتطبيق HTTPS وكوكيز Secure)
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
             'active' => EnsureUserIsActive::class,
@@ -23,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             EnsureUserIsActive::class,
         ]);
+
+        // كوكيز مقسّمة (CHIPS) — وسائط عامة لأن مسارات Filament
+        // لا تمر بمجموعة web. تُنفَّذ أخيراً في مسار الرد.
+        $middleware->append(\App\Http\Middleware\PartitionCookies::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
