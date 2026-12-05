@@ -24,4 +24,17 @@ class Role extends Model
     {
         return $this->permissions->contains('slug', $slug);
     }
+
+    /**
+     * مسار لوحة الدور — يُستخدم في التوجيه بعد تسجيل الدخول.
+     */
+    public function panelPath(): string
+    {
+        return match ($this->slug) {
+            'admin' => 'admin',
+            'instructor' => 'instructor',
+            'student' => 'student',
+            default => 'login',
+        };
+    }
 }

@@ -63,14 +63,6 @@
                     </a>
                 </div>
             </div>
-
-            <!-- روابط الأدوار -->
-            <div class="mt-6 text-center text-xs" style="color: #64748b;">
-                <span>دخول مباشر:</span>
-                <a href="/admin/login" class="lux-link mx-2 text-xs">المدير</a>·
-                <a href="/instructor/login" class="lux-link mx-2 text-xs">المدرب</a>·
-                <a href="/student/login" class="lux-link mx-2 text-xs">الطالب</a>
-            </div>
         </div>
     </div>
 </x-guest-layout>

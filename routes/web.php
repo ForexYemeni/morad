@@ -15,8 +15,13 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     $user = auth()->user();
 
+    // بدون دور → صفحة الدخول
+    if (! $user || ! $user->role) {
+        return redirect('/login');
+    }
+
     // توجيه كل دور للوحته الخاصة
-    return redirect('/'.$user->role?->panelPath());
+    return redirect('/'.$user->role->panelPath());
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

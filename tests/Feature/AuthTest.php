@@ -74,4 +74,30 @@ class AuthTest extends TestCase
     {
         $this->get('/dashboard')->assertRedirect('/login');
     }
+
+    public function test_dashboard_redirects_each_role_to_their_panel(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+
+        $cases = [
+            ['admin' => 'admin', 'panel' => '/admin'],
+            ['instructor' => 'instructor', 'panel' => '/instructor'],
+            ['student' => 'student', 'panel' => '/student'],
+        ];
+
+        foreach ($cases as $case) {
+            $roleSlug = array_key_first($case);
+            $panel = $case[$roleSlug];
+
+            $user = \App\Models\User::factory()->create([
+                'role_id' => \App\Models\Role::where('slug', $roleSlug)->first()->id,
+            ]);
+
+            $this->actingAs($user)
+                ->get('/dashboard')
+                ->assertRedirect($panel);
+
+            $this->app['auth']->logout();
+        }
+    }
 }
