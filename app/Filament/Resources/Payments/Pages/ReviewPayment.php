@@ -76,7 +76,7 @@ class ReviewPayment extends Page
             ->success()
             ->send();
 
-        redirect()->to(PaymentResource::route('index'));
+        redirect()->to(PaymentResource::getUrl('index'));
     }
 
     public function reject(): void
@@ -99,7 +99,7 @@ class ReviewPayment extends Page
             ->warning()
             ->send();
 
-        redirect()->to(PaymentResource::route('index'));
+        redirect()->to(PaymentResource::getUrl('index'));
     }
 
     protected function getHeaderActions(): array
@@ -109,7 +109,7 @@ class ReviewPayment extends Page
                 ->label('رجوع')
                 ->icon('heroicon-o-arrow-left')
                 ->color('gray')
-                ->url(PaymentResource::route('index'))
+                ->url(PaymentResource::getUrl('index'))
                 ->button(),
         ];
     }

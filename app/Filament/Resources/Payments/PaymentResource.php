@@ -70,7 +70,7 @@ class PaymentResource extends Resource
                     ->label('مراجعة')
                     ->icon('heroicon-o-eye')
                     ->color('primary')
-                    ->url(fn ($record): string => static::route('review', ['record' => $record])),
+                    ->url(fn ($record): string => static::getUrl('review', ['record' => $record])),
             ])
             ->searchOnBlur();
     }

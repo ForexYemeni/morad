@@ -30,16 +30,41 @@ fi
 if [ -n "$DATABASE_URL" ] && [ -z "$DB_URL" ]; then
     export DB_URL="$DATABASE_URL"
 fi
-if [ -n "$DATABASE_URL" ] && [ -z "$DB_CONNECTION" ]; then
-    export DB_CONNECTION="pgsql"
+if [ -n "$DATABASE_URL" ]; then
+    export DB_CONNECTION="${DB_CONNECTION:-pgsql}"
 fi
+
+echo "==> اكتشاف الحزم..."
+php artisan package:discover --ansi || echo "تحذير: فشل package:discover"
 
 echo "==> نشر أصول Filament..."
 php artisan filament:assets || echo "تحذير: فشل نشر الأصول"
 
 echo "==> تشغيل الترحيلات..."
-php artisan migrate --force || {
-    echo "تحذير: فشل الترحيل — تحقق من اتصال قاعدة البيانات (DATABASE_URL / DB_*)"
+if ! php artisan migrate --force; then
+    echo "خطأ فادح: فشل الترحيل — تحقق من DATABASE_URL / DB_* وصلاحيات القاعدة"
+    exit 1
+fi
+
+echo "==> التحقق من الجداول الحرجة..."
+php artisan migrate:status >/dev/null 2>&1 || true
+php -r '
+require "vendor/autoload.php";
+$app = require "bootstrap/app.php";
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$required = ["users","courses","payments","payment_wallets","health_articles","enrollments"];
+$missing = [];
+foreach ($required as $t) {
+    if (!Illuminate\Support\Facades\Schema::hasTable($t)) { $missing[] = $t; }
+}
+if ($missing) {
+    fwrite(STDERR, "جداول مفقودة: ".implode(", ", $missing)."\n");
+    exit(1);
+}
+echo "جميع الجداول الحرجة موجودة.\n";
+' || {
+    echo "خطأ فادح: جداول مفقودة بعد الترحيل"
+    exit 1
 }
 
 echo "==> بذر البيانات الأولية (أدوار + مدير + دورة التمريض)..."

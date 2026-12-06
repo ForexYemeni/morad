@@ -414,6 +414,22 @@ class PaymentAndInstructorTest extends TestCase
             ->assertSee('المدفوعات');
     }
 
+    public function test_admin_payments_list_renders_with_existing_payment_row(): void
+    {
+        Storage::fake('local');
+        $course = $this->makePaidCourse();
+        $wallet = $this->makeWallet();
+        $file = UploadedFile::fake()->image('receipt.jpg', 100, 100);
+
+        app(\App\Services\PaymentService::class)->submit($this->student, $course, $wallet, $file);
+
+        $this->actingAs($this->admin)
+            ->get('/admin/payments')
+            ->assertOk()
+            ->assertSee('المدفوعات')
+            ->assertSee('دورة مدفوعة');
+    }
+
     public function test_admin_payment_wallets_page_loads(): void
     {
         $this->actingAs($this->admin)
