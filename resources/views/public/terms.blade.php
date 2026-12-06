@@ -69,5 +69,12 @@
         <a class="back" href="/about">→ العودة للمنصة</a>
         <p class="meta">Medvion للتدريب الصحي · شروط استخدام رسمية</p>
     </div>
+
+<script>
+function promptSerial(){
+    var s = window.prompt('أدخل رقم الشهادة المرجعي للتحقق:');
+    if (s) window.location.href = '/verify/' + encodeURIComponent(s.trim());
+}
+</script>
 </body>
 </html>

@@ -122,7 +122,14 @@
         Medvion للتدريب الصحي ·
         <a href="/terms">شروط الاستخدام</a> ·
         <a href="/privacy">سياسة الخصوصية</a> ·
-        <a href="/verify">التحقق من الشهادات</a>
+        <a href="#" onclick="event.preventDefault();promptSerial();return false;">التحقق من الشهادات</a>
     </footer>
+
+<script>
+function promptSerial(){
+    var s = window.prompt('أدخل رقم الشهادة المرجعي للتحقق:');
+    if (s) window.location.href = '/verify/' + encodeURIComponent(s.trim());
+}
+</script>
 </body>
 </html>

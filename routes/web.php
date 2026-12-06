@@ -66,6 +66,11 @@ Route::get('/lessons/{lesson}/video', [\App\Http\Controllers\VideoStreamControll
     ->name('lessons.video');
 
 // ===== الصفحات العامة =====
+Route::get('/courses', [\App\Http\Controllers\PublicPageController::class, 'courses'])->name('public.courses');
+Route::get('/courses/{slug}', [\App\Http\Controllers\PublicPageController::class, 'course'])->name('public.course');
+Route::get('/tracks', [\App\Http\Controllers\PublicPageController::class, 'tracks'])->name('public.tracks');
+Route::get('/instructors', [\App\Http\Controllers\PublicPageController::class, 'instructors'])->name('public.instructors');
+Route::get('/health', [\App\Http\Controllers\PublicPageController::class, 'health'])->name('public.health');
 Route::get('/about', [\App\Http\Controllers\PublicPageController::class, 'about'])->name('public.about');
 Route::get('/terms', [\App\Http\Controllers\PublicPageController::class, 'terms'])->name('public.terms');
 Route::get('/privacy', [\App\Http\Controllers\PublicPageController::class, 'privacy'])->name('public.privacy');
