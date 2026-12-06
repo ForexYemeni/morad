@@ -35,6 +35,13 @@ class EnrollmentService
             ]);
         }
 
+        // الدورات المدفوعة — عبر الدفع بالإيصال فقط
+        if ($course->requiresPayment()) {
+            throw ValidationException::withMessages([
+                'course' => 'هذه دورة مدفوعة — يرجى إتمام الدفع وإرفاق الإيصال أولاً.',
+            ]);
+        }
+
         // منع التسجيل المكرر — أي حالة سابقة تحجب طلباً جديداً
         $existing = Enrollment::where('user_id', $student->id)
             ->where('course_id', $course->id)
@@ -65,6 +72,22 @@ class EnrollmentService
      */
     public function approve(Enrollment $enrollment): Enrollment
     {
+        $course = $enrollment->course;
+
+        // الدورات المدفوعة — لا قبول بدون دفعة معتمدة
+        if ($course && $course->requiresPayment()) {
+            $paid = \App\Models\Payment::where('user_id', $enrollment->user_id)
+                ->where('course_id', $enrollment->course_id)
+                ->where('status', \App\Enums\PaymentStatus::Approved)
+                ->exists();
+
+            if (! $paid) {
+                throw ValidationException::withMessages([
+                    'enrollment' => 'هذه الدورة مدفوعة — لا يمكن قبول التسجيل قبل اعتماد الدفعة.',
+                ]);
+            }
+        }
+
         $enrollment->update([
             'status' => EnrollmentStatus::Approved,
             'started_at' => $enrollment->started_at ?? now(),

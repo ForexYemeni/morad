@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Filament\Student\Pages;
+
+use App\Models\Course;
+use App\Models\Payment;
+use App\Models\PaymentWallet;
+use App\Services\PaymentService;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * صفحة دفع دورة مدفوعة — اختيار محفظة + رفع إيصال.
+ */
+class PayCourse extends Page
+{
+    protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedCreditCard;
+
+    protected static ?string $navigationLabel = 'الدفعات';
+
+    protected static ?string $title = 'الدفع والالتحاق';
+
+    protected static ?int $navigationSort = 9;
+
+    protected string $view = 'filament.student.pay-course';
+
+    public ?Course $course = null;
+
+    public ?Payment $existingPayment = null;
+
+    public ?array $data = [];
+
+    public function mount(): void
+    {
+        abort_unless(auth()->user()?->isStudent(), 403);
+
+        $courseId = (int) request()->query('courseId', 0);
+        abort_if($courseId <= 0, 404, 'الدورة غير موجودة.');
+
+        $this->course = Course::where('status', 'published')->findOrFail($courseId);
+        abort_unless($this->course->requiresPayment(), 403, 'هذه الدورة مجانية.');
+
+        $this->existingPayment = Payment::where('user_id', Auth::id())
+            ->where('course_id', $this->course->id)
+            ->first();
+    }
+
+    /** المحافظ النشطة للدفع */
+    public function getWalletsProperty()
+    {
+        return PaymentWallet::active()->get();
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        $coursePrice = $this->course?->price;
+
+        return $schema
+            ->statePath('data')
+            ->components([
+                Section::make('بيانات الدفع')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('amount')
+                            ->label('المبلغ')
+                            ->default($coursePrice)
+                            ->disabled()
+                            ->helperText('المبلغ ثابت وفق رسوم الدورة'),
+
+                        Select::make('wallet_id')
+                            ->label('محفظة التحويل')
+                            ->options(fn () => PaymentWallet::active()->pluck('name', 'id'))
+                            ->required()
+                            ->searchable()
+                            ->preload()
+                            ->helperText('اختر المحفظة التي حوّلت إليها'),
+
+                        Textarea::make('notes')
+                            ->label('ملاحظات (اختياري)')
+                            ->rows(2)
+                            ->placeholder('رقم عملية التحويل أو أي تفاصيل إضافية')
+                            ->columnSpanFull(),
+
+                        FileUpload::make('receipt')
+                            ->label('إيصال التحويل')
+                            ->image()
+                            ->directory('temp-receipts')
+                            ->maxSize(4096)
+                            ->required()
+                            ->columnSpanFull()
+                            ->helperText('صورة الإيصال (JPG/PNG) — بحد أقصى 4MB'),
+                    ]),
+            ]);
+    }
+
+    public function submitPayment(): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->isStudent(), 403);
+
+        $data = $this->form->getState();
+
+        $wallet = PaymentWallet::active()->find($data['wallet_id'] ?? null);
+        if (! $wallet) {
+            Notification::make()->title('اختر محفظة دفع متاحة')->warning()->send();
+
+            return;
+        }
+
+        $receiptFile = $this->getValue('receipt');
+        if (! $receiptFile) {
+            Notification::make()->title('أرفق إيصال التحويل')->warning()->send();
+
+            return;
+        }
+
+        // FileUpload يعيد مساراً مؤقتاً — نحوله إلى UploadedFile
+        $uploaded = $this->temporaryUploadedFile($receiptFile);
+        if (! $uploaded) {
+            Notification::make()->title('ملف الإيصال غير صالح')->danger()->send();
+
+            return;
+        }
+
+        try {
+            $payment = app(PaymentService::class)->submit(
+                $user,
+                $this->course,
+                $wallet,
+                $uploaded,
+                $data['notes'] ?? null
+            );
+        } catch (ValidationException $e) {
+            Notification::make()
+                ->title('تعذّر إرسال الدفعة')
+                ->body(implode(' ', $e->errors()))
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        Notification::make()
+            ->title('تم استلام إيصالك')
+            ->body('ستُراجع الإدارة الدفعة ويُفتح الوصول بعد الاعتماد.')
+            ->success()
+            ->send();
+
+        $this->existingPayment = $payment;
+        $this->data = [];
+
+        redirect()->to('/student/my-enrollments');
+    }
+
+    /** تحويل مسار الرفع المؤقت إلى UploadedFile */
+    private function temporaryUploadedFile(string $path)
+    {
+        // FileUpload يخزّن كـ Livewire TemporaryUploadedFile أو مساراً في storage
+        if (class_exists(\Livewire\Features\SupportFileUploads\TemporaryUploadedFile::class)) {
+            try {
+                return \Livewire\Features\SupportFileUploads\TemporaryUploadedFile::createFromLivewire($path);
+            } catch (\Throwable) {
+                // fallthrough
+            }
+        }
+
+        // بديل: مسار مطلق داخل storage المؤقت
+        $full = storage_path('app/'.ltrim($path, '/'));
+        if (is_file($full)) {
+            return new \Illuminate\Http\UploadedFile($full, 'receipt.jpg', null, null, true);
+        }
+
+        $full2 = storage_path('app/livewire-tmp/'.basename($path));
+        if (is_file($full2)) {
+            return new \Illuminate\Http\UploadedFile($full2, 'receipt.jpg', null, null, true);
+        }
+
+        return null;
+    }
+
+    private function getValue(string $key)
+    {
+        return data_get($this->data, $key);
+    }
+}

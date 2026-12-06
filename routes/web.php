@@ -50,6 +50,10 @@ Route::middleware(['auth', 'active'])->prefix('student')->group(function () {
 });
 
 // ===== التحقق العام من الشهادات =====
+// إيصالات الدفع (محمية بالصلاحيات)
+Route::middleware('auth')->get('/admin/payments/{payment}/receipt', [\App\Http\Controllers\PaymentReceiptController::class, 'show'])
+    ->name('payments.receipt');
+
 Route::get('/verify/{serial}', [\App\Http\Controllers\CertificateVerifyController::class, 'show'])->name('certificates.verify');
 Route::get('/verify/{serial}/download', [\App\Http\Controllers\CertificateVerifyController::class, 'download'])->name('certificates.download');
 

@@ -86,6 +86,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Course::class, 'instructor_id');
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     /**
      * هل يمتلك المستخدم دوراً معيناً؟
      */

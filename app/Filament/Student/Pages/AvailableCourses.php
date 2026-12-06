@@ -84,6 +84,13 @@ class AvailableCourses extends Page
             return;
         }
 
+        // الدورات المدفوعة → صفحة الدفع
+        if ($course->requiresPayment()) {
+            redirect()->to('/student/pay-course?courseId=' . $course->id);
+
+            return;
+        }
+
         try {
             app(EnrollmentService::class)->request($user, $course);
 

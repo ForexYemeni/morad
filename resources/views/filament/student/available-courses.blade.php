@@ -98,7 +98,15 @@
                                     <span>{{ $course->instructor?->name ?? 'مدرب Medvion' }}</span>
                                 </div>
 
-                                @if (! $enrollment && $course->enrollment_open)
+                                @if (! $enrollment && $course->enrollment_open && $course->requiresPayment())
+                                    <a class="mv-btn mv-btn-teal"
+                                       href="/student/pay-course?courseId={{ $course->id }}">
+                                        💳 الدفع والالتحاق
+                                        @if ((float) $course->price > 0)
+                                            · <span dir="ltr">{{ number_format((float) $course->price, 0) }} ر.ي</span>
+                                        @endif
+                                    </a>
+                                @elseif (! $enrollment && $course->enrollment_open)
                                     <button type="button"
                                             class="mv-btn mv-btn-teal"
                                             wire:click="requestEnrollment({{ $course->id }})"

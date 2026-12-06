@@ -71,7 +71,7 @@ class RoleSeeder extends Seeder
         // المدرب: صلاحيات محدودة على دوراته
         $instructor->permissions()->sync(
             Permission::whereIn('slug', [
-                'courses.view', 'courses.manage_own',
+                'courses.view', 'courses.create', 'courses.manage_own',
                 'content.manage_own',
                 'enrollments.view_own',
                 'progress.view_own',

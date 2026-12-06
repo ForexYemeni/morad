@@ -178,7 +178,12 @@
                 </div>
 
                 @auth
-                    @if (auth()->user()->isStudent())
+                    @if (auth()->user()->isStudent() && $course->requiresPayment())
+                        <a href="/student/pay-course?courseId={{ $course->id }}" class="pub-btn pub-btn-primary pub-btn-lg"
+                           style="width:100%;margin-top:1rem">
+                            💳 ادفع والتحق بالدورة ←
+                        </a>
+                    @elseif (auth()->user()->isStudent())
                         <a href="/student/available-courses" class="pub-btn pub-btn-primary pub-btn-lg"
                            style="width:100%;margin-top:1rem">
                             سجّل الآن في الدورة ←
@@ -188,10 +193,17 @@
                            style="width:100%;margin-top:1rem">اذهب إلى لوحتي</a>
                     @endif
                 @else
-                    <a href="/register" class="pub-btn pub-btn-primary pub-btn-lg"
-                       style="width:100%;margin-top:1rem">ابدأ التعلم الآن ←</a>
-                    <a href="/login" class="pub-btn pub-btn-ghost pub-btn-lg"
-                       style="width:100%;margin-top:0.55rem">لديك حساب؟ سجّل الدخول</a>
+                    @if ($course->requiresPayment())
+                        <a href="/register" class="pub-btn pub-btn-primary pub-btn-lg"
+                           style="width:100%;margin-top:1rem">أنشئ حساباً وادفع ←</a>
+                        <a href="/login" class="pub-btn pub-btn-ghost pub-btn-lg"
+                           style="width:100%;margin-top:0.55rem">لديك حساب؟ سجّل الدخول</a>
+                    @else
+                        <a href="/register" class="pub-btn pub-btn-primary pub-btn-lg"
+                           style="width:100%;margin-top:1rem">ابدأ التعلم الآن ←</a>
+                        <a href="/login" class="pub-btn pub-btn-ghost pub-btn-lg"
+                           style="width:100%;margin-top:0.55rem">لديك حساب؟ سجّل الدخول</a>
+                    @endif
                 @endauth
 
                 @if (! $course->enrollment_open)

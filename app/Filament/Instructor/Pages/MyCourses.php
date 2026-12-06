@@ -35,6 +35,18 @@ class MyCourses extends Page implements HasTable
         abort_unless(auth()->user()?->isInstructor(), 403);
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            \Filament\Actions\Action::make('createCourse')
+                ->label('إنشاء دورة')
+                ->icon('heroicon-o-plus')
+                ->color('primary')
+                ->url('/instructor/create-course')
+                ->button(),
+        ];
+    }
+
     public function table(Table $table): Table
     {
         return $table

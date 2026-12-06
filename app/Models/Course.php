@@ -80,6 +80,18 @@ class Course extends Model
         return $this->hasMany(Enrollment::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /** هل الدورة مدفوعة فعلياً؟ */
+    public function requiresPayment(): bool
+    {
+        return $this->type === \App\Enums\CourseType::Paid
+            && (float) $this->price > 0;
+    }
+
     public function isPublished(): bool
     {
         return $this->status === CourseStatus::Published;
