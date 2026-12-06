@@ -79,6 +79,13 @@ class ExamPlayer extends Page
         if (!$this->submitted) {
             $this->secondsLeft = $this->attempt->secondsLeft();
         }
+
+        // Initialize answer state paths before Alpine binds $entangle.
+        $this->form->fill();
+
+        if ($this->answers !== []) {
+            $this->form->fill(['answers' => $this->answers]);
+        }
     }
 
     private function startNewAttempt(): void

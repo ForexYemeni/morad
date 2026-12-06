@@ -35,6 +35,8 @@ class StudentProgress extends Page implements Tables\Contracts\HasTable
     public function mount(): void
     {
         abort_unless(auth()->user()?->hasPermission('progress.view_all'), 403);
+
+        $this->form->fill();
     }
 
     public function form(Schema $schema): Schema

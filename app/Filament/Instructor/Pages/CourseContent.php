@@ -38,6 +38,8 @@ class CourseContent extends Page implements HasTable
 
     public ?int $editingModuleId = null;
 
+    public array $data = [];
+
     public function mount(): void
     {
         abort_unless(auth()->user()?->isInstructor() || auth()->user()?->isAdmin(), 403);
@@ -48,11 +50,21 @@ class CourseContent extends Page implements HasTable
             $this->courseId = (int) $courseId;
             $this->authorizeCourse($this->courseId);
         }
+
+        // Initialize every state path before Alpine binds $wire/$entangle.
+        // Without this, browser-typed values never reach Livewire and
+        // required validation fails even when the fields look filled.
+        $this->form->fill();
+
+        if ($this->courseId !== null) {
+            $this->data['newModuleCourse'] = (string) $this->courseId;
+        }
     }
 
     public function form(Schema $schema): Schema
     {
         return $schema
+            ->statePath('data')
             ->components([
                 Section::make('إضافة وحدة جديدة')
                     ->columns(3)
@@ -61,6 +73,7 @@ class CourseContent extends Page implements HasTable
                             ->label('الدورة')
                             ->options(fn () => $this->getMyCourseOptions())
                             ->required()
+                            ->native(true)
                             ->live()
                             ->afterStateUpdated(fn ($state) => $this->courseId = $state ? (int) $state : null),
 
@@ -83,11 +96,13 @@ class CourseContent extends Page implements HasTable
     {
         $state = $this->form->getState();
 
-        abort_if($this->courseId === null, 422, 'اختر الدورة أولاً.');
-        $this->authorizeCourse($this->courseId);
+        $courseId = (int) ($state['newModuleCourse'] ?? $this->courseId ?? 0);
+        abort_if($courseId <= 0, 422, 'اختر الدورة أولاً.');
+        $this->courseId = $courseId;
+        $this->authorizeCourse($courseId);
 
         CourseModule::create([
-            'course_id' => $this->courseId,
+            'course_id' => $courseId,
             'title' => $state['newModuleTitle'],
             'position' => (int) $state['newModulePosition'],
         ]);
@@ -200,6 +215,7 @@ class CourseContent extends Page implements HasTable
     {
         return Course::whereIn('id', $this->getMyCourseIds())
             ->pluck('title', 'id')
+            ->mapWithKeys(fn ($title, $id) => [(string) $id => $title])
             ->toArray();
     }
 

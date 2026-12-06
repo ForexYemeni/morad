@@ -58,10 +58,10 @@ class TelegramSettings extends Page
     {
         abort_unless(auth()->user()?->isAdmin(), 403);
 
-        $this->data = [
+        $this->form->fill([
             'bot_token' => '',
             'bot_username' => Setting::get(TelegramService::SETTING_USERNAME) ?? '',
-        ];
+        ]);
 
         $this->refreshStatus();
     }

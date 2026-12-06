@@ -59,6 +59,8 @@ class PayCourse extends Page
                 ->get(['id', 'title', 'price', 'slug'])
                 ->toArray();
 
+            $this->form->fill();
+
             return;
         }
 
@@ -70,6 +72,7 @@ class PayCourse extends Page
             ->first();
 
         $this->payableCourses = [];
+        $this->form->fill();
         $this->data['amount'] = $this->course->price;
     }
 

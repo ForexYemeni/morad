@@ -51,16 +51,21 @@ class ManageExams extends Page implements HasTable
     public function mount(): void
     {
         abort_unless(auth()->user()?->isInstructor() || auth()->user()?->isAdmin(), 403);
+
+        // Initialize state paths so browser bindings work on first render.
+        $this->form->fill();
     }
 
     public function editExam(Exam $record): void
     {
         $this->editingExamId = $record->id;
+        $this->form->fill();
     }
 
     public function cancelEdit(): void
     {
         $this->editingExamId = null;
+        $this->form->fill();
     }
 
     /**
