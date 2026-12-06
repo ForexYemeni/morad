@@ -147,4 +147,84 @@ class LuxuryThemeTest extends TestCase
             $this->assertStringNotContainsString('Color::Indigo', $provider);
         }
     }
+
+    public function test_mv_buttons_are_not_overridden_by_link_color_rule(): void
+    {
+        $css = file_get_contents(public_path('css/medvion.css'));
+
+        // Regression: .fi-main a forced blue !important on every link, so
+        // white text on .mv-btn-primary became blue-on-blue (invisible).
+        $this->assertStringContainsString(
+            '.fi-main a:not(.mv-btn):not(.fi-btn)',
+            $css,
+            'قاعدة روابط المحتوى يجب أن تستثني أزرار Medvion',
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.mv-btn-primary\s*\{[^}]*color:\s*#fff\s*!important/s',
+            $css,
+            'نص الزر الأساسي يجب أن يبقى أبيض !important',
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.mv-btn-teal\s*\{[^}]*color:\s*#fff\s*!important/s',
+            $css,
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/\.fi-main a\s*\{[^}]*color:\s*var\(--mv-blue\)\s*!important/s',
+            $css,
+            'لا يجوز تلوين كل الروابط أزرق بدون استثناء الأزرار',
+        );
+    }
+
+    public function test_luxury_stat_cards_css_for_admin_and_instructor_dashboards(): void
+    {
+        $css = file_get_contents(public_path('css/medvion.css'));
+
+        $this->assertStringContainsString('.fi-wi-stats-overview-stat', $css);
+        $this->assertStringContainsString('.fi-wi-stats-overview-stat::before', $css, 'شريط متدرج لبطاقة الإحصائية');
+        $this->assertStringContainsString('بطاقات الإحصائيات الفاخرة', $css);
+        $this->assertStringContainsString('.fi-wi-table', $css, 'جداول اللوحة كبطاقات فاخرة');
+        $this->assertStringContainsString('box-shadow', $css);
+    }
+
+    public function test_admin_dashboard_renders_stat_cards(): void
+    {
+        $admin = $this->userWithRole('admin');
+
+        // Widgets are lazy-loaded on the page; render them directly.
+        \Livewire\Livewire::actingAs($admin)
+            ->test(\App\Filament\Widgets\StatsOverview::class)
+            ->assertSee('fi-wi-stats-overview-stat')
+            ->assertSee('إجمالي المتدربين');
+
+        $response = $this->actingAs($admin)->get('/admin');
+        $response->assertOk();
+        $this->assertStringContainsString('medvion.css', $response->getContent());
+        // Page mounts the stats widget (even if HTML is deferred).
+        $this->assertStringContainsString('StatsOverview', $response->getContent());
+    }
+
+    public function test_instructor_dashboard_renders_stat_cards(): void
+    {
+        $instructor = $this->userWithRole('instructor');
+
+        \Livewire\Livewire::actingAs($instructor)
+            ->test(\App\Filament\Instructor\Widgets\InstructorStats::class)
+            ->assertSee('fi-wi-stats-overview-stat')
+            ->assertSee('دوراتي');
+
+        $response = $this->actingAs($instructor)->get('/instructor');
+        $response->assertOk();
+        $this->assertStringContainsString('medvion.css', $response->getContent());
+        $this->assertStringContainsString('InstructorStats', $response->getContent());
+    }
+
+    public function test_student_dashboard_primary_cta_button_keeps_white_text(): void
+    {
+        $css = file_get_contents(public_path('css/medvion.css'));
+        // The "متابعة التعلم" CTA must stay white-on-blue
+        $this->assertMatchesRegularExpression(
+            '/\.mv-btn-primary\s*\{[^}]*background:[^}]*!important[^}]*color:\s*#fff\s*!important/s',
+            $css,
+        );
+    }
 }

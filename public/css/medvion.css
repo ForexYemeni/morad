@@ -193,12 +193,106 @@ label.fi-field-label {
 
 /* ---------- شريط الإحصائيات (Widgets) ---------- */
 .fi-widget {
-    border-radius: var(--mv-radius) !important;
-    border: 1px solid rgba(15, 45, 74, 0.07) !important;
-    box-shadow: var(--mv-shadow) !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(10, 91, 216, 0.12) !important;
+    box-shadow: 0 18px 50px -24px rgba(15, 45, 74, 0.4) !important;
     background:
-        linear-gradient(180deg, rgba(10, 91, 216, 0.04), transparent 45%),
+        linear-gradient(180deg, rgba(10, 91, 216, 0.05), transparent 42%),
         #fff !important;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fi-widget:hover {
+    box-shadow: 0 24px 60px -24px rgba(15, 45, 74, 0.48) !important;
+}
+
+/* ---- بطاقات الإحصائيات الفاخرة (إدارة / مدرب) ---- */
+.fi-wi-stats-overview {
+    gap: 1rem !important;
+}
+
+.fi-wi-stats-overview-stat {
+    border-radius: 18px !important;
+    border: 1px solid rgba(10, 91, 216, 0.12) !important;
+    background:
+        radial-gradient(420px 120px at 100% 0%, rgba(0, 179, 166, 0.1), transparent 60%),
+        radial-gradient(360px 140px at 0% 100%, rgba(10, 91, 216, 0.08), transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, #F8FBFF 100%) !important;
+    box-shadow: 0 16px 44px -22px rgba(15, 45, 74, 0.42) !important;
+    padding: 1.35rem 1.35rem 1.25rem !important;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* شريط علوي متدرّج لكل بطاقة إحصائية */
+.fi-wi-stats-overview-stat::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #0A5BD8, #00B3A6);
+    opacity: 0.9;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-3px);
+    border-color: rgba(10, 91, 216, 0.28) !important;
+    box-shadow: 0 22px 56px -22px rgba(15, 45, 74, 0.5) !important;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+    border-radius: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: linear-gradient(135deg, rgba(10, 91, 216, 0.14), rgba(0, 179, 166, 0.16)) !important;
+    color: var(--mv-blue) !important;
+    box-shadow: inset 0 0 0 1px rgba(10, 91, 216, 0.12);
+    font-size: 1.15rem;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label {
+    color: var(--mv-navy) !important;
+    font-weight: 800 !important;
+    font-size: 0.92rem !important;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value {
+    font-weight: 900 !important;
+    font-size: 2rem !important;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    background: linear-gradient(90deg, #0F2D4A 0%, #0A5BD8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent !important;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description {
+    color: #64748b !important;
+    font-weight: 700 !important;
+    font-size: 0.8rem !important;
+}
+
+/* ---- جداول اللوحة كبطاقات فاخرة ---- */
+.fi-wi-table,
+.fi-wi-widget.fi-wi-table {
+    border-radius: 18px !important;
+    border: 1px solid rgba(10, 91, 216, 0.12) !important;
+    background: #fff !important;
+    box-shadow: 0 18px 50px -24px rgba(15, 45, 74, 0.4) !important;
+    overflow: hidden;
+}
+
+table.fi-table thead th {
+    background: linear-gradient(180deg, #EAF6FF, #F3F9FF) !important;
+    color: var(--mv-navy) !important;
 }
 
 /* ---------- الحوارات (Modals) ---------- */
@@ -624,21 +718,33 @@ progress,
 .mv-btn:active { transform: scale(0.97); }
 
 .mv-btn-primary {
-    background: linear-gradient(135deg, #0A5BD8, #0A5BD8);
-    color: #fff;
+    background: linear-gradient(135deg, #0A5BD8, #073F9E) !important;
+    color: #fff !important;
     box-shadow: 0 10px 24px -12px rgba(10, 91, 216, 0.7);
+    text-decoration: none !important;
+}
+
+.mv-btn-primary:hover {
+    color: #fff !important;
+    filter: brightness(1.08);
 }
 
 .mv-btn-teal {
-    background: linear-gradient(135deg, #00B3A6, #00C2B4);
-    color: #fff;
+    background: linear-gradient(135deg, #00B3A6, #00C2B4) !important;
+    color: #fff !important;
     box-shadow: 0 10px 24px -12px rgba(0, 179, 166, 0.7);
+    text-decoration: none !important;
+}
+
+.mv-btn-teal:hover {
+    color: #fff !important;
 }
 
 .mv-btn-ghost {
-    background: rgba(10, 91, 216, 0.08);
-    color: #0A5BD8;
-    border: 1px solid rgba(10, 91, 216, 0.2);
+    background: rgba(10, 91, 216, 0.08) !important;
+    color: #0A5BD8 !important;
+    border: 1px solid rgba(10, 91, 216, 0.2) !important;
+    text-decoration: none !important;
 }
 
 .mv-btn:disabled,
@@ -649,9 +755,10 @@ progress,
 }
 
 .mv-btn-success {
-    background: linear-gradient(135deg, #00B3A6, #00B3A6);
-    color: #fff;
+    background: linear-gradient(135deg, #00B3A6, #00B3A6) !important;
+    color: #fff !important;
     box-shadow: 0 10px 24px -12px rgba(16, 185, 129, 0.7);
+    text-decoration: none !important;
 }
 
 /* ---- حالة فارغة فاخرة ---- */
@@ -1015,15 +1122,16 @@ main {
     background: transparent !important;
 }
 
-/* ---------- روابط داخل المحتوى ---------- */
-.fi-main a,
-.fi-page-content a:not(.fi-btn) {
+/* ---------- روابط داخل المحتوى (لا تُلوّن الأزرار) ---------- */
+.fi-main a:not(.mv-btn):not(.fi-btn):not(.mv-pill),
+.fi-page-content a:not(.fi-btn):not(.mv-btn):not(.mv-pill) {
     color: var(--mv-blue) !important;
     font-weight: 600 !important;
     text-decoration: none !important;
 }
 
-.fi-main a:not(.fi-btn):hover {
+.fi-main a:not(.mv-btn):not(.fi-btn):hover,
+.fi-page-content a:not(.fi-btn):not(.mv-btn):hover {
     color: var(--mv-blue-deep) !important;
     text-decoration: underline !important;
 }
