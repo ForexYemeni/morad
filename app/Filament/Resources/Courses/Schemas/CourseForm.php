@@ -31,27 +31,34 @@ class CourseForm
 
                         Select::make('specialty_id')
                             ->label('التخصص')
-                            ->options(Specialty::where('status', 'active')->pluck('name', 'id'))
+                            ->options(fn () => Specialty::where('status', 'active')
+                                ->pluck('name', 'id')
+                                ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
+                                ->all())
                             ->required()
-                            ->searchable()
-                            ->preload(),
+                            ->native(true)
+                            ->live(),
 
                         Select::make('level_id')
                             ->label('المستوى')
-                            ->options(CourseLevel::orderBy('position')->pluck('name', 'id'))
+                            ->options(fn () => CourseLevel::orderBy('position')
+                                ->pluck('name', 'id')
+                                ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
+                                ->all())
                             ->required()
-                            ->preload(),
+                            ->native(true)
+                            ->live(),
 
                         Select::make('instructor_id')
                             ->label('المدرب المسؤول')
-                            ->options(
-                                User::whereHas('role', fn ($q) => $q->where('slug', 'instructor'))
-                                    ->where('is_active', true)
-                                    ->pluck('name', 'id')
-                            )
+                            ->options(fn () => User::whereHas('role', fn ($q) => $q->where('slug', 'instructor'))
+                                ->where('is_active', true)
+                                ->pluck('name', 'id')
+                                ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
+                                ->all())
                             ->required()
-                            ->searchable()
-                            ->preload()
+                            ->native(true)
+                            ->live()
                             ->helperText('يجب إنشاء حساب المدرب أولاً من قائمة المستخدمين'),
 
                         TextInput::make('hours')
@@ -92,7 +99,8 @@ class CourseForm
                                 ->toArray())
                             ->required()
                             ->default(CourseType::Free->value)
-                            ->native(false),
+                            ->native(true)
+                            ->live(),
 
                         TextInput::make('price')
                             ->label('رسوم الدورة')

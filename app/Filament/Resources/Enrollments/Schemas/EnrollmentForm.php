@@ -20,21 +20,23 @@ class EnrollmentForm
                     ->schema([
                         Select::make('user_id')
                             ->label('الطالب')
-                            ->options(
-                                User::whereHas('role', fn ($q) => $q->where('slug', 'student'))
-                                    ->where('is_active', true)
-                                    ->pluck('name', 'id')
-                            )
+                            ->options(fn () => User::whereHas('role', fn ($q) => $q->where('slug', 'student'))
+                                ->where('is_active', true)
+                                ->pluck('name', 'id')
+                                ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
+                                ->all())
                             ->required()
-                            ->searchable()
-                            ->preload(),
+                            ->native(true)
+                            ->live(),
 
                         Select::make('course_id')
                             ->label('الدورة')
-                            ->options(Course::pluck('title', 'id'))
+                            ->options(fn () => Course::pluck('title', 'id')
+                                ->mapWithKeys(fn ($title, $id) => [(string) $id => $title])
+                                ->all())
                             ->required()
-                            ->searchable()
-                            ->preload(),
+                            ->native(true)
+                            ->live(),
 
                         Select::make('status')
                             ->label('حالة التسجيل')
@@ -45,7 +47,8 @@ class EnrollmentForm
                             )
                             ->default(EnrollmentStatus::Pending->value)
                             ->required()
-                            ->native(false)
+                            ->native(true)
+                            ->live()
                             ->helperText('القبول والرفض من الإدارة أو المدرب المختص'),
                     ]),
             ]);

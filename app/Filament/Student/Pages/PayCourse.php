@@ -70,6 +70,7 @@ class PayCourse extends Page
             ->first();
 
         $this->payableCourses = [];
+        $this->data['amount'] = $this->course->price;
     }
 
     /** المحافظ النشطة للدفع */
@@ -92,14 +93,18 @@ class PayCourse extends Page
                             ->label('المبلغ')
                             ->default($coursePrice)
                             ->disabled()
+                            ->dehydrated()
                             ->helperText('المبلغ ثابت وفق رسوم الدورة'),
 
                         Select::make('wallet_id')
                             ->label('محفظة التحويل')
-                            ->options(fn () => PaymentWallet::active()->pluck('name', 'id'))
+                            ->options(fn () => PaymentWallet::active()
+                                ->pluck('name', 'id')
+                                ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
+                                ->all())
                             ->required()
-                            ->searchable()
-                            ->preload()
+                            ->native(true)
+                            ->live()
                             ->helperText('اختر المحفظة التي حوّلت إليها'),
 
                         Textarea::make('notes')

@@ -62,9 +62,8 @@ class CreateCourse extends Page
                                 ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
                                 ->all())
                             ->required()
-                            ->searchable()
-                            ->preload()
-                            ->live(onBlur: true),
+                            ->native(true)
+                            ->live(),
 
                         Select::make('level_id')
                             ->label('المستوى')
@@ -73,8 +72,8 @@ class CreateCourse extends Page
                                 ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
                                 ->all())
                             ->required()
-                            ->preload()
-                            ->live(onBlur: true),
+                            ->native(true)
+                            ->live(),
 
                         TextInput::make('hours')
                             ->label('عدد الساعات')
@@ -91,7 +90,7 @@ class CreateCourse extends Page
                             ])
                             ->default(CourseType::Free->value)
                             ->required()
-                            ->native(false)
+                            ->native(true)
                             ->live()
                             ->afterStateUpdated(fn () => $this->resetErrorBag(['data.specialty_id', 'data.level_id', 'data.type'])),
 

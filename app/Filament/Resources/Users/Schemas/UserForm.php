@@ -34,10 +34,12 @@ class UserForm
 
                 Select::make('role_id')
                     ->label('الدور')
-                    ->options(Role::pluck('name', 'id'))
+                    ->options(fn () => Role::pluck('name', 'id')
+                        ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
+                        ->all())
                     ->required()
-                    ->searchable()
-                    ->preload(),
+                    ->native(true)
+                    ->live(),
 
                 TextInput::make('password')
                     ->label('كلمة المرور')
@@ -56,7 +58,8 @@ class UserForm
                     ])
                     ->default('1')
                     ->required()
-                    ->native(false),
+                    ->native(true)
+                    ->live(),
             ])
             ->columns(2);
     }

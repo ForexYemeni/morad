@@ -499,6 +499,52 @@ class PaymentAndInstructorTest extends TestCase
             ->assertSee('حقل التخصص مطلوب', false);
     }
 
+    public function test_create_course_uses_native_selects_in_html(): void
+    {
+        // Regression: custom Filament select showed labels but Livewire never received values
+        $html = $this->actingAs($this->instructor)->get('/instructor/create-course')->getContent();
+        $nativeCount = preg_match_all('/<select[^>]*wire:model/', $html);
+        $this->assertGreaterThanOrEqual(3, $nativeCount, 'Expected native wire:model selects for specialty/level/type');
+    }
+
+    public function test_pay_course_wallet_is_native_select_with_amount_shown(): void
+    {
+        \App\Models\PaymentWallet::create(['name' => 'محفظة', 'number' => '123', 'is_active' => true]);
+        $course = $this->makePaidCourse();
+        $html = $this->actingAs($this->student)
+            ->get('/student/pay-course?courseId='.$course->id)
+            ->getContent();
+
+        $this->assertStringContainsString('wallet_id', $html);
+        $this->assertGreaterThanOrEqual(
+            1,
+            preg_match_all('/<select[^>]*wire:model/', $html),
+            'Wallet must be a native select so mobile browsers sync state'
+        );
+        // المبلغ المعطّل يجب أن يظهر السعر
+        $this->assertStringContainsString((string) (int) $course->price, $html);
+    }
+
+    public function test_pay_wallet_state_syncs_before_submit(): void
+    {
+        $wallet = \App\Models\PaymentWallet::create([
+            'name' => 'محفظة',
+            'number' => '777',
+            'is_active' => true,
+        ]);
+        $course = $this->makePaidCourse();
+
+        $component = Livewire::actingAs($this->student)
+            ->test(\App\Filament\Student\Pages\PayCourse::class, ['courseId' => $course->id]);
+
+        $component->set('data.wallet_id', (string) $wallet->id);
+        $component->set('data.notes', 'رقم العملية 999');
+
+        $data = $component->get('data');
+        $this->assertNotEmpty($data['wallet_id'], 'wallet_id must be in Livewire state before submit');
+        $this->assertSame((string) $wallet->id, (string) $data['wallet_id']);
+    }
+
     public function test_create_course_selects_sync_with_live_state(): void
     {
         // Regression: selects showed labels but validation failed (state not synced)

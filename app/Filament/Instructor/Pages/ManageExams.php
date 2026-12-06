@@ -73,7 +73,9 @@ class ManageExams extends Page implements HasTable
         return Course::where('instructor_id', $userId)
             ->where('status', 'published')
             ->orderBy('title')
-            ->pluck('title', 'id');
+            ->pluck('title', 'id')
+            ->mapWithKeys(fn ($title, $id) => [(string) $id => $title])
+            ->all();
     }
 
     // ===== نموذج إنشاء/تعديل اختبار =====
@@ -93,6 +95,8 @@ class ManageExams extends Page implements HasTable
                             ->options(fn () => $this->instructorCourses())
                             ->required()
                             ->default($exam?->course_id)
+                            ->native(true)
+                            ->live()
                             ->disabled($exam !== null && $exam->is_final)
                             ->helperText($exam?->is_final ? 'لا يمكن تغيير دورة الاختبار النهائي' : null),
 
@@ -163,6 +167,7 @@ class ManageExams extends Page implements HasTable
                                         ->toArray())
                                     ->required()
                                     ->default(ExamQuestionType::MultipleChoice->value)
+                                    ->native(true)
                                     ->live(),
 
                                 TextInput::make('question')
