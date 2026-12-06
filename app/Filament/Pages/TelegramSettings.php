@@ -258,6 +258,27 @@ class TelegramSettings extends Page
         Notification::make()->title('تم تحديث الحالة')->success()->send();
     }
 
+    /** اختبار ذاتي: هل يستقبل موقعنا رسائل الويب هوك فعلاً؟ */
+    public function selfTest(): void
+    {
+        if (! app(TelegramService::class)->isConfigured()) {
+            Notification::make()
+                ->title('التوكن مطلوب')
+                ->body('أدخل توكن البوت واحفظه أولاً.')
+                ->warning()
+                ->send();
+            return;
+        }
+
+        $result = app(TelegramService::class)->selfTestWebhook();
+
+        Notification::make()
+            ->title($result['ok'] ? 'الموقع يستقبل الرسائل ✅' : 'اختبار الاستقبال فشل')
+            ->body($result['message'])
+            ->{$result['ok'] ? 'success' : 'danger'}()
+            ->send();
+    }
+
     private function persistTokenField(): void
     {
         $token = $this->data['bot_token'] ?? null;

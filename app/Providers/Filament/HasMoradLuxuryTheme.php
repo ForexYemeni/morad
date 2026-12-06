@@ -29,7 +29,7 @@ trait HasMoradLuxuryTheme
         // نظام الهوية الفاخر (Medvion — أزرق/teal طبي)
         $panel->renderHook(
             PanelsRenderHook::STYLES_AFTER,
-            fn (): string => '<link rel="stylesheet" href="' . asset('css/medvion.css') . '?v=' . $version . '">',
+            fn (): string => '<link rel="stylesheet" href="/css/medvion.css?v=' . $version . '">',
         );
 
         // شريط ذهبي علوي رفيع

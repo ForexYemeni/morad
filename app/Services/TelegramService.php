@@ -321,10 +321,16 @@ class TelegramService
         }
 
         $status = $this->fullStatus(forceRefresh: true);
+        $selfTest = $this->selfTestWebhook();
+
+        $message = $selfTest['ok']
+            ? 'البوت مُفعَّل بالكامل ✅ — اختبار الاستقبال ناجح. جرّب /start في البوت.'
+            : 'سُجِّل الويب هوك لكن اختبار الاستقبال فشل: ' . $selfTest['message'];
 
         return [
             'ok' => true,
-            'message' => 'البوت مُفعَّل بالكامل ✅ — يمكن للطلاب الربط الآن.',
+            'message' => $message,
+            'self_test' => $selfTest,
             'status' => $status,
         ];
     }
@@ -417,23 +423,88 @@ class TelegramService
         return $this->sendMessage($link->telegram_chat_id, $text);
     }
 
+    /** حماية HTML لتيليجرام — أي رمز خاص في الاسم يُفشل إرسال الرسالة. */
+    public function escapeHtml(?string $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    /**
+     * اختبار ذاتي حقيقي: نرسل طلباً لرابط الويب هوك الخاص بنا
+     * للتأكد أن الموقع يستقبل رسائل تيليجرام فعلاً (وليس مسجَّلاً فقط).
+     */
+    public function selfTestWebhook(): array
+    {
+        if (! $this->isConfigured()) {
+            return ['ok' => false, 'message' => 'التوكن غير مُعد.'];
+        }
+
+        $url = $this->webhookUrl();
+        $secret = $this->webhookSecret();
+
+        try {
+            $pending = Http::timeout(12)
+                ->withHeaders(filled($secret) ? ['X-Telegram-Bot-Api-Secret-Token' => $secret] : [])
+                ->post($url, ['update_id' => -1, 'test' => 1]);
+
+            $status = $pending->status();
+
+            if ($status === 403) {
+                return [
+                    'ok' => false,
+                    'message' => 'الموقع رفض الويب هوك (403) — تحقق من السر (secret) ثم اضغط «تفعيل كامل» مجدداً.',
+                ];
+            }
+
+            if ($status !== 200) {
+                return [
+                    'ok' => false,
+                    'message' => "الموقع ردّ بالحالة {$status} على رابط الويب هوك — راجع سجلات laravel.log.",
+                ];
+            }
+
+            $body = $pending->json();
+            if (is_array($body) && ($body['ok'] ?? false) === true) {
+                return [
+                    'ok' => true,
+                    'message' => 'الموقع يستقبل رسائل تيليجرام فعلاً ✅ — جرّب إرسال /start للبوت الآن.',
+                    'url' => $url,
+                ];
+            }
+
+            return [
+                'ok' => false,
+                'message' => 'الموقع ردّ 200 لكن بدون تأكيد داخلي — راجع سجلات laravel.log.',
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('Telegram webhook self-test failed: ' . $e->getMessage());
+            return [
+                'ok' => false,
+                'message' => 'تعذّر الوصول لرابط الويب هوك: ' . $e->getMessage(),
+            ];
+        }
+    }
+
     public function welcomeText(?User $user): string
     {
         if ($user) {
-            return "أهلاً بك يا <b>{$user->name}</b> 👋\n"
-                . "حسابك مرتبط بالمنصة بنجاح.\n\n"
+            $name = $this->escapeHtml($user->name);
+
+            return "👋 <b>أهلاً بك يا {$name}</b>\n"
+                . "تم ربط حسابك في <b>Medvion</b> بنجاح ✅\n\n"
                 . "الأوامر المتاحة:\n"
-                . "/courses — دوراتي\n"
-                . "/progress — نسبة إنجازي\n"
-                . "/exams — اختباراتي\n"
-                . "/help — المساعدة";
+                . "📚 /courses — دوراتي\n"
+                . "📈 /progress — نسبة إنجازي\n"
+                . "📝 /exams — اختباراتي\n"
+                . "❓ /help — المساعدة\n"
+                . "🔓 /unlink — إلغاء الربط";
         }
 
-        return "أهلاً بك في بوت Medvion 👋\n\n"
+        return "👋 <b>أهلاً بك في بوت Medvion</b>\n\n"
             . "لربط حسابك:\n"
             . "1️⃣ سجّل الدخول على الموقع\n"
             . "2️⃣ افتح صفحة «ربط تيليجرام» واحصل على كود\n"
-            . "3️⃣ أرسل الكود هنا\n\n"
+            . "3️⃣ أرسل الكود هنا (6 أرقام)\n\n"
             . "أو أرسل: /start 123456";
     }
 }

@@ -546,6 +546,8 @@ class TelegramIntegrationTest extends TestCase
                     'pending_update_count' => 0,
                 ],
             ], 200),
+            // اختبار الاستقبال الذاتي يضرب رابط موقعنا
+            'https://example.com/api/telegram/webhook' => Http::response(['ok' => true], 200),
         ]);
 
         $result = app(\App\Services\TelegramService::class)->activate();
@@ -553,6 +555,7 @@ class TelegramIntegrationTest extends TestCase
         $this->assertTrue($result['ok'], $result['message'] ?? '');
         $this->assertSame('MedvionBot', \App\Models\Setting::get(\App\Services\TelegramService::SETTING_USERNAME));
         $this->assertNotNull(\App\Models\Setting::get(\App\Services\TelegramService::SETTING_SECRET));
+        $this->assertTrue($result['self_test']['ok'] ?? false, $result['self_test']['message'] ?? '');
     }
 
     public function test_activate_fails_on_bad_token(): void
@@ -607,6 +610,8 @@ class TelegramIntegrationTest extends TestCase
 
         \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
 
+        config(['app.url' => 'http://localhost']);
+
         Http::fake([
             'api.telegram.org/*/getMe' => Http::response([
                 'ok' => true,
@@ -620,6 +625,7 @@ class TelegramIntegrationTest extends TestCase
                     'pending_update_count' => 0,
                 ],
             ], 200),
+            'http://localhost/api/telegram/webhook' => Http::response(['ok' => true], 200),
         ]);
 
         \Livewire\Livewire::actingAs($admin)
@@ -735,5 +741,280 @@ class TelegramIntegrationTest extends TestCase
             ->test(\App\Filament\Student\Pages\TelegramLinkPage::class)
             ->call('generateCode')
             ->assertSet('linkCode', null);
+    }
+
+    // ===== إصلاحات الاستجابة الفعلية للبوت =====
+
+    public function test_webhook_bare_six_digit_code_links_user(): void
+    {
+        $code = TelegramLinkCode::generateFor($this->student);
+
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $this->postJson('/api/telegram/webhook', [
+            'message' => [
+                'chat' => ['id' => '888000111'],
+                'from' => ['username' => 'bare_code_user'],
+                'message_text' => $code->code,
+            ],
+        ])->assertOk();
+
+        $this->assertDatabaseHas('telegram_links', [
+            'user_id' => $this->student->id,
+            'telegram_chat_id' => '888000111',
+        ]);
+    }
+
+    public function test_webhook_bare_invalid_code_gets_reply_not_silence(): void
+    {
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $this->postJson('/api/telegram/webhook', [
+            'message' => [
+                'chat' => ['id' => '555'],
+                'message_text' => '999999',
+            ],
+        ])->assertOk();
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), 'sendMessage')
+                && str_contains($request['text'], 'الكود غير صالح');
+        });
+    }
+
+    public function test_webhook_plain_text_gets_helpful_reply(): void
+    {
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $this->postJson('/api/telegram/webhook', [
+            'message' => [
+                'chat' => ['id' => '666'],
+                'message_text' => 'مرحبا',
+            ],
+        ])->assertOk();
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), 'sendMessage')
+                && str_contains($request['text'], '/help');
+        });
+    }
+
+    public function test_webhook_handler_exception_still_returns_200(): void
+    {
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        // حساب مرتبط لكن الدورات تفشل برمجياً — لا يُسقط الويب هوك
+        TelegramLink::create([
+            'user_id' => $this->student->id,
+            'telegram_chat_id' => '777888',
+            'linked_at' => now(),
+        ]);
+
+        // /exams بدون جدول attempts كافٍ — نتحقق أن الاستجابة 200 دائماً
+        $response = $this->postJson('/api/telegram/webhook', [
+            'message' => [
+                'chat' => ['id' => '777888'],
+                'message_text' => '/exams',
+            ],
+        ]);
+
+        $response->assertOk();
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
+    public function test_welcome_escapes_html_special_chars_in_user_name(): void
+    {
+        $this->student->update(['name' => 'أحمد <b>محمود</b> & علي']);
+        TelegramLink::create([
+            'user_id' => $this->student->id,
+            'telegram_chat_id' => '321',
+            'linked_at' => now(),
+        ]);
+
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $this->postJson('/api/telegram/webhook', [
+            'message' => [
+                'chat' => ['id' => '321'],
+                'message_text' => '/start',
+            ],
+        ])->assertOk();
+
+        Http::assertSent(function ($request) {
+            if (! str_contains($request->url(), 'sendMessage')) {
+                return false;
+            }
+            $text = $request['text'];
+            // الاسم يجب أن يكون مهرّباً — لا وسوم HTML خام من المستخدم
+            return ! str_contains($text, '<b>محمود</b>')
+                && str_contains($text, '&lt;b&gt;محمود&lt;/b&gt;');
+        });
+    }
+
+    public function test_escapeHtml_helper(): void
+    {
+        $service = app(\App\Services\TelegramService::class);
+        $this->assertSame(
+            'a &amp; b &lt;c&gt; &quot;d&quot;',
+            $service->escapeHtml('a & b <c> "d"')
+        );
+    }
+
+    public function test_self_test_webhook_success(): void
+    {
+        config(['app.url' => 'https://example.com']);
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+
+        Http::fake([
+            'https://example.com/api/telegram/webhook' => Http::response(['ok' => true], 200),
+        ]);
+
+        $result = app(\App\Services\TelegramService::class)->selfTestWebhook();
+
+        $this->assertTrue($result['ok'], $result['message'] ?? '');
+        $this->assertStringContainsString('يستقبل', $result['message']);
+    }
+
+    public function test_self_test_webhook_rejects_bad_secret(): void
+    {
+        config(['app.url' => 'https://example.com']);
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_SECRET, 'sec-1');
+
+        Http::fake([
+            'https://example.com/api/telegram/webhook' => Http::response(['ok' => false], 403),
+        ]);
+
+        $result = app(\App\Services\TelegramService::class)->selfTestWebhook();
+
+        $this->assertFalse($result['ok']);
+        $this->assertStringContainsString('403', $result['message']);
+    }
+
+    public function test_admin_self_test_button_wires_to_service(): void
+    {
+        $admin = User::factory()->create([
+            'role_id' => Role::where('slug', 'admin')->first()->id,
+        ]);
+
+        config(['app.url' => 'https://example.com']);
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+
+        Http::fake([
+            'https://example.com/api/telegram/webhook' => Http::response(['ok' => true], 200),
+        ]);
+
+        \Livewire\Livewire::actingAs($admin)
+            ->test(\App\Filament\Pages\TelegramSettings::class)
+            ->call('selfTest');
+        // لا يستثنى — فقط نتأكد أن الزر موجود وينادي الخدمة دون خطأ
+        $this->assertTrue(true);
+    }
+
+    public function test_activate_reports_self_test_result(): void
+    {
+        config(['app.url' => 'https://example.com']);
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+        \App\Models\Setting::forget(\App\Services\TelegramService::SETTING_SECRET);
+
+        Http::fake([
+            'api.telegram.org/*/getMe' => Http::response([
+                'ok' => true,
+                'result' => ['id' => 1, 'is_bot' => true, 'first_name' => 'Medvion', 'username' => 'MedvionBot'],
+            ], 200),
+            'api.telegram.org/*/setWebhook' => Http::response(['ok' => true], 200),
+            'api.telegram.org/*/getWebhookInfo' => Http::response([
+                'ok' => true,
+                'result' => [
+                    'url' => 'https://example.com/api/telegram/webhook',
+                    'pending_update_count' => 0,
+                ],
+            ], 200),
+            'https://example.com/api/telegram/webhook' => Http::response(['ok' => true], 200),
+        ]);
+
+        $result = app(\App\Services\TelegramService::class)->activate();
+
+        $this->assertTrue($result['ok']);
+        $this->assertArrayHasKey('self_test', $result);
+        $this->assertTrue($result['self_test']['ok']);
+    }
+
+    public function test_full_status_includes_pending_and_error_date(): void
+    {
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_USERNAME, 'MedvionBot');
+
+        Http::fake([
+            'api.telegram.org/*/getMe' => Http::response([
+                'ok' => true,
+                'result' => ['id' => 1, 'first_name' => 'Medvion', 'username' => 'MedvionBot'],
+            ], 200),
+            'api.telegram.org/*/getWebhookInfo' => Http::response([
+                'ok' => true,
+                'result' => [
+                    'url' => 'https://example.com/api/telegram/webhook',
+                    'pending_update_count' => 7,
+                    'last_error_message' => 'Unauthorized',
+                    'last_error_date' => 1700000000,
+                ],
+            ], 200),
+        ]);
+
+        $status = app(\App\Services\TelegramService::class)->fullStatus();
+
+        $this->assertSame(7, $status['webhook']['pending']);
+        $this->assertSame(1700000000, $status['webhook']['last_error_date']);
+        $this->assertTrue($status['webhook']['has_error']);
+    }
+
+    public function test_admin_settings_page_shows_pending_and_self_test_button(): void
+    {
+        $admin = User::factory()->create([
+            'role_id' => Role::where('slug', 'admin')->first()->id,
+        ]);
+
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $html = \Livewire\Livewire::actingAs($admin)
+            ->test(\App\Filament\Pages\TelegramSettings::class)
+            ->html();
+
+        $this->assertStringContainsString('اختبار الاستقبال', $html);
+        $this->assertStringContainsString('رسائل معلّقة', $html);
+    }
+
+    public function test_webhook_start_without_code_sends_designed_welcome(): void
+    {
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $this->postJson('/api/telegram/webhook', [
+            'message' => [
+                'chat' => ['id' => '123456'],
+                'message_text' => '/start',
+            ],
+        ])->assertOk();
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), 'sendMessage')
+                && str_contains($request['text'], 'Medvion')
+                && str_contains($request['text'], 'لربط حسابك');
+        });
     }
 }

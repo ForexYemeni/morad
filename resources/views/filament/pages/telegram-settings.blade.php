@@ -5,6 +5,9 @@
             $tokenOk = $status['token_ok'] ?? false;
             $hookHealthy = $status['webhook_healthy'] ?? false;
             $hookErr = $status['webhook']['last_error'] ?? null;
+            $pending = (int) ($status['webhook']['pending'] ?? 0);
+            $errDate = $status['webhook']['last_error_date'] ?? null;
+            $errDateText = $errDate ? date('Y-m-d H:i:s', (int) $errDate) : null;
         @endphp
 
         {{-- شريط الحالة الحقيقي --}}
@@ -44,6 +47,9 @@
                     <x-filament::button color="success" icon="heroicon-o-bolt" wire:click="activate">
                         تفعيل كامل
                     </x-filament::button>
+                    <x-filament::button color="info" icon="heroicon-o-signal" wire:click="selfTest">
+                        اختبار الاستقبال
+                    </x-filament::button>
                     <x-filament::button color="gray" icon="heroicon-o-arrow-path" wire:click="refresh">
                         تحديث الحالة
                     </x-filament::button>
@@ -66,10 +72,21 @@
                         <code dir="ltr" class="rounded bg-slate-100 px-1.5 py-0.5 font-mono">{{ $status['webhook_url_expected'] }}</code>
                     </div>
                 @endif
+                <div class="flex items-center gap-2">
+                    <span>{{ $pending > 0 ? '⚠️' : '✅' }}</span>
+                    <span>رسائل معلّقة لدى تيليجرام: <b>{{ $pending }}</b>
+                        @if ($pending > 0)
+                            — تعني أن البوت لا يستجيب أو الموقع متأخر
+                        @endif
+                    </span>
+                </div>
                 @if ($hookErr)
                     <div class="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
                         آخر خطأ من تيليجرام: <b>{{ $hookErr }}</b>
-                        — عادةً يعني أن الموقع لا يستجيب أو الرابط خاطئ.
+                        @if ($errDateText)
+                            <span class="opacity-70">({{ $errDateText }})</span>
+                        @endif
+                        — عادةً يعني أن الموقع لا يستجيب أو الرابط خاطئ أو السر غير مطابق.
                     </div>
                 @endif
             </div>
@@ -85,7 +102,8 @@
                 <li>افتح <b>@BotFather</b> → <code class="rounded bg-white px-1">/newbot</code> → انسخ التوكن</li>
                 <li>الصق التوكن بالأسفل (يُحفظ تلقائياً)</li>
                 <li>اضغط <b>تفعيل كامل</b> — يتحقق من التوكن ويُسجّل الويب هوك على نطاق هذا الموقع</li>
-                <li>تأكد أن كل علامة ✅ خضراء</li>
+                <li>اضغط <b>اختبار الاستقبال</b> — يتأكد أن الموقع فعلاً يستقبل رسائل تيليجرام</li>
+                <li>تأكد أن كل علامة ✅ خضراء و«رسائل معلّقة = 0»</li>
                 <li>الآن يستطيع الطلاب الربط بنقرة واحدة من صفحة «ربط تيليجرام»</li>
             </ol>
         </div>

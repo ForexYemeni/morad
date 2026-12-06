@@ -753,3 +753,303 @@ progress,
     color: #0F2D4A;
     margin: 0 0 1rem;
 }
+
+/* ============================================================
+   Medvion — تحسينات تصميم شاملة للوحات الثلاث
+   قوائم أصلية · إشعارات · حقول · جداول · موبايل · دعوات
+   ============================================================ */
+
+/* ---------- selects أصلية (native wire:model) ---------- */
+select,
+.fi-select-wrp select,
+select.fi-input,
+select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230F2D4A' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19.5 8.25-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: left 0.85rem center !important;
+    background-size: 1.05em 1.05em !important;
+    padding-left: 2.4rem !important;
+    padding-right: 0.85rem !important;
+    border-radius: 12px !important;
+    border: 1.5px solid rgba(15, 45, 74, 0.16) !important;
+    background-color: #fff !important;
+    min-height: 44px !important;
+    font-weight: 600 !important;
+    color: var(--mv-ink) !important;
+    cursor: pointer !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+select:hover {
+    border-color: rgba(10, 91, 216, 0.4) !important;
+}
+
+select:focus {
+    border-color: var(--mv-blue) !important;
+    box-shadow: 0 0 0 4px rgba(10, 91, 216, 0.16) !important;
+    outline: none !important;
+}
+
+select option {
+    font-weight: 500;
+    color: #0F2D4A;
+    background: #fff;
+    padding: 8px 12px;
+}
+
+/* RTL: السهم على اليمين */
+[dir="rtl"] select,
+html[dir="rtl"] select {
+    background-position: right 0.85rem center !important;
+    padding-right: 2.4rem !important;
+    padding-left: 0.85rem !important;
+}
+
+/* ---------- حقول إدخال موحّدة ---------- */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="url"],
+input[type="date"],
+input[type="datetime-local"],
+textarea,
+.fi-input-wrp input,
+.fi-input-wrp textarea {
+    border-radius: 12px !important;
+    border: 1.5px solid rgba(15, 45, 74, 0.16) !important;
+    background: #fff !important;
+    min-height: 44px !important;
+    font-weight: 500 !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+input:focus,
+textarea:focus,
+.fi-input-wrp input:focus,
+.fi-input-wrp textarea:focus {
+    border-color: var(--mv-blue) !important;
+    box-shadow: 0 0 0 4px rgba(10, 91, 216, 0.16) !important;
+    outline: none !important;
+}
+
+/* ---------- الهيدر / الشريط العلوي ---------- */
+header.fi-topbar,
+.fi-topbar {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgba(10, 91, 216, 0.12) !important;
+    box-shadow: 0 4px 24px -16px rgba(15, 45, 74, 0.35) !important;
+    min-height: 64px !important;
+}
+
+.fi-topbar .fi-topbar-item-btn,
+.fi-topbar button {
+    border-radius: 12px !important;
+}
+
+.fi-global-search-field,
+.fi-global-search input {
+    border-radius: 999px !important;
+    background: rgba(10, 91, 216, 0.05) !important;
+    border: 1.5px solid transparent !important;
+}
+
+.fi-global-search-field:focus-within,
+.fi-global-search input:focus {
+    border-color: rgba(10, 91, 216, 0.35) !important;
+    background: #fff !important;
+}
+
+/* ---------- قائمة المستخدم / الحساب ---------- */
+.fi-account-widget,
+.fi-user-menu,
+[data-dropdown] {
+    border-radius: 16px !important;
+}
+
+/* ---------- إشعارات Filament ---------- */
+.fi-notification,
+.notification {
+    border-radius: 16px !important;
+    box-shadow: 0 16px 48px -16px rgba(15, 45, 74, 0.4) !important;
+    border: 1px solid rgba(10, 91, 216, 0.18) !important;
+    font-weight: 600 !important;
+}
+
+/* ---------- جداول أكثر وضوحاً ---------- */
+table.fi-table tbody td {
+    padding-top: 0.85rem !important;
+    padding-bottom: 0.85rem !important;
+    border-color: rgba(15, 45, 74, 0.07) !important;
+}
+
+table.fi-table thead th {
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+/* ---------- بطاقات / أقسام ---------- */
+.fi-section,
+.fi-card,
+section.fi-section {
+    border-radius: 16px !important;
+    border: 1px solid rgba(15, 45, 74, 0.08) !important;
+    box-shadow: 0 8px 32px -20px rgba(15, 45, 74, 0.35) !important;
+}
+
+.fi-section-header {
+    padding-top: 1.1rem !important;
+}
+
+/* ---------- شارات الحالة ---------- */
+.fi-badge {
+    padding: 0.3rem 0.75rem !important;
+    font-size: 0.78rem !important;
+}
+
+/* ---------- أزرار ثانوية ---------- */
+button.fi-btn:not(.fi-btn-primary):not(.fi-btn-success):not(.fi-btn-danger),
+a.fi-btn:not(.fi-btn-primary):not(.fi-btn-success):not(.fi-btn-danger) {
+    background: rgba(10, 91, 216, 0.08) !important;
+    color: var(--mv-blue-deep) !important;
+    border: 1.5px solid rgba(10, 91, 216, 0.18) !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+}
+
+button.fi-btn:not(.fi-btn-primary):not(.fi-btn-success):not(.fi-btn-danger):hover {
+    background: rgba(10, 91, 216, 0.14) !important;
+    border-color: rgba(10, 91, 216, 0.35) !important;
+}
+
+/* ---------- أزرار الخطر ---------- */
+button.fi-btn-danger,
+a.fi-btn-danger {
+    background: linear-gradient(135deg, #E11D48, #BE123C) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 18px -8px rgba(225, 29, 72, 0.55) !important;
+}
+
+/* ---------- تنبيهات / Alert ---------- */
+.alert,
+[data-alert] {
+    border-radius: 14px !important;
+    font-weight: 600 !important;
+}
+
+/* ---------- قائمة جانبية — تمرير أنيق ---------- */
+aside.fi-sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 179, 166, 0.45) transparent;
+}
+
+aside.fi-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+aside.fi-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(0, 179, 166, 0.4);
+    border-radius: 999px;
+}
+
+/* ---------- عنوان الصفحة ---------- */
+.fi-header-heading,
+h1.fi-header-heading {
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    color: var(--mv-navy) !important;
+}
+
+/* ---------- حالة التحميل ---------- */
+.spinner,
+[data-loading] {
+    color: var(--mv-blue) !important;
+}
+
+/* ---------- تحسينات الموبايل ---------- */
+@media (max-width: 768px) {
+    select,
+    input,
+    textarea,
+    button.fi-btn {
+        min-height: 46px !important;
+        font-size: 15px !important;
+    }
+
+    .fi-section,
+    .fi-card {
+        border-radius: 14px !important;
+    }
+
+    table.fi-table {
+        font-size: 0.88rem;
+    }
+
+    aside.fi-sidebar {
+        width: min(86vw, 300px) !important;
+    }
+
+    header.fi-topbar {
+        min-height: 56px !important;
+    }
+
+    /* أزرار كاملة العرض في النماذج */
+    .fi-section .fi-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ---------- خلفية المحتوى الرئيسية ---------- */
+.fi-main,
+.fi-main-content,
+main {
+    background: transparent !important;
+}
+
+/* ---------- روابط داخل المحتوى ---------- */
+.fi-main a,
+.fi-page-content a:not(.fi-btn) {
+    color: var(--mv-blue) !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+.fi-main a:not(.fi-btn):hover {
+    color: var(--mv-blue-deep) !important;
+    text-decoration: underline !important;
+}
+
+/* ---------- خانات الاختيار (checkbox/radio) ---------- */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--mv-blue) !important;
+    width: 1.15em !important;
+    height: 1.15em !important;
+    cursor: pointer !important;
+}
+
+/* ---------- Placeholder ---------- */
+input::placeholder,
+textarea::placeholder {
+    color: rgba(15, 45, 74, 0.4) !important;
+    font-weight: 500 !important;
+}
+
+/* ---------- منع وميض عند التحميل ---------- */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
