@@ -1,0 +1,50 @@
+# Render Blueprint — Medvion LMS
+# https://render.com/docs/blueprint-spec
+# الخطة المجانية: Free Instance ($0) — تُطفأ عند عدم النشاط
+services:
+  - type: web
+    name: medvion
+    runtime: docker
+    plan: free
+    region: oregon
+    repo: https://github.com/ForexYemeni/morad
+    branch: master
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeploy: true
+
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_LOCALE
+        value: ar
+      - key: APP_TIMEZONE
+        value: Asia/Riyadh
+      - key: APP_URL
+        sync: false
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SCHEMA
+        value: public
+      - key: CACHE_STORE
+        value: database
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_SAME_SITE
+        value: none
+      - key: SESSION_LIFETIME
+        value: "120"
+      - key: MAIL_MAILER
+        value: log
+      - key: QUEUE_CONNECTION
+        value: sync
+
+# ملاحظة: أنشئ PostgreSQL على Render (أو Neon/Supabase المجاني)
+# ثم اربطه — Render يحقن DATABASE_URL تلقائياً إذا كان ضمن نفس الخدمة/الداتابيز
