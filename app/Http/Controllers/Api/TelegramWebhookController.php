@@ -24,8 +24,8 @@ class TelegramWebhookController extends Controller
 
     public function __invoke(Request $request): JsonResponse
     {
-        // التحقق من سر الويب هوك إن وُجد
-        $secret = config('services.telegram.webhook_secret');
+        // التحقق من سر الويب هوك (إعدادات الإدارة ثم env)
+        $secret = $this->telegram->webhookSecret();
         if (filled($secret)) {
             $provided = $request->header('X-Telegram-Bot-Api-Secret-Token', $request->input('secret'));
             abort_unless(hash_equals($secret, (string) $provided), 403, 'Invalid webhook secret.');

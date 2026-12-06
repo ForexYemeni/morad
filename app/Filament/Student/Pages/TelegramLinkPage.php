@@ -4,14 +4,14 @@ namespace App\Filament\Student\Pages;
 
 use App\Models\TelegramLink;
 use App\Models\TelegramLinkCode;
-use Filament\Actions\Action;
+use App\Services\TelegramService;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * ربط حساب تيليجرام — توليد كود وإظهار حالة الربط.
+ * ربط حساب تيليجرام — توليد كود ورابط عميق وإظهار حالة الربط.
  */
 class TelegramLinkPage extends Page
 {
@@ -35,6 +35,12 @@ class TelegramLinkPage extends Page
 
     public ?string $linkedUsername = null;
 
+    public bool $botConfigured = false;
+
+    public ?string $botUsername = null;
+
+    public ?string $deepLink = null;
+
     public function mount(): void
     {
         abort_unless(auth()->user()?->isStudent(), 403);
@@ -48,6 +54,10 @@ class TelegramLinkPage extends Page
         $this->isLinked = $link !== null;
         $this->linkedUsername = $link?->telegram_username;
 
+        $service = app(TelegramService::class);
+        $this->botConfigured = $service->isConfigured();
+        $this->botUsername = $service->botUsername();
+
         // كود ساري غير مستخدم؟
         $active = TelegramLinkCode::where('user_id', $user->id)
             ->whereNull('used_at')
@@ -57,17 +67,30 @@ class TelegramLinkPage extends Page
 
         $this->linkCode = $active?->code;
         $this->codeExpiresAt = $active?->expires_at?->format('H:i');
+        $this->deepLink = $this->linkCode ? $service->deepLink($this->linkCode) : $service->deepLink();
     }
 
     public function generateCode(): void
     {
+        if (!app(TelegramService::class)->isConfigured()) {
+            Notification::make()
+                ->title('البوت غير مُفعَّل')
+                ->body('تتم إعدادات البوت من حساب الإدارة — عُد لاحقاً.')
+                ->warning()
+                ->send();
+            return;
+        }
+
         $code = TelegramLinkCode::generateFor(Auth::user());
         $this->linkCode = $code->code;
         $this->codeExpiresAt = $code->expires_at->format('H:i');
+        $this->deepLink = app(TelegramService::class)->deepLink($code->code);
 
         Notification::make()
             ->title('تم توليد الكود')
-            ->body("أرسل الكود {$code->code} للبوت خلال 15 دقيقة.")
+            ->body($this->deepLink
+                ? 'اضغط «فتح تيليجرام» لإرسال الكود تلقائياً.'
+                : "أرسل الكود {$code->code} للبوت خلال 15 دقيقة.")
             ->success()
             ->send();
     }

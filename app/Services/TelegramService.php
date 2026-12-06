@@ -2,17 +2,139 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
 use App\Models\TelegramLink;
 use App\Models\TelegramLinkCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * خدمة ربط تيليجرام + إرسال الرسائل عبر Bot API.
+ * التوكن يُقرأ من إعدادات قاعدة البيانات (لوحة الإدارة) ثم .env كfallback.
  */
 class TelegramService
 {
+    public const SETTING_TOKEN = 'telegram_bot_token';
+
+    public const SETTING_USERNAME = 'telegram_bot_username';
+
+    public const SETTING_SECRET = 'telegram_webhook_secret';
+
+    // ===== إعدادات (DB ثم env) =====
+
+    public function botToken(): ?string
+    {
+        return Setting::get(self::SETTING_TOKEN) ?: config('services.telegram.token');
+    }
+
+    public function botUsername(): ?string
+    {
+        $name = Setting::get(self::SETTING_USERNAME);
+        return $name !== null && $name !== '' ? ltrim($name, '@') : null;
+    }
+
+    public function webhookSecret(): ?string
+    {
+        return Setting::get(self::SETTING_SECRET) ?: config('services.telegram.webhook_secret');
+    }
+
+    public function isConfigured(): bool
+    {
+        return filled($this->botToken());
+    }
+
+    public function webhookUrl(): string
+    {
+        return rtrim(config('app.url'), '/') . '/api/telegram/webhook';
+    }
+
+    /** رابط فتح البوت مع كود مرفق (Deep Link). */
+    public function deepLink(?string $code = null): ?string
+    {
+        $username = $this->botUsername();
+        if (!$username) {
+            return null;
+        }
+
+        $base = "https://t.me/{$username}";
+        return $code ? "{$base}?start={$code}" : $base;
+    }
+
+    /** فحص الاتصال بالتوكن عبر getMe. */
+    public function testConnection(): array
+    {
+        $token = $this->botToken();
+        if (blank($token)) {
+            return ['ok' => false, 'message' => 'لم يتم إعداد توكن البوت بعد.'];
+        }
+
+        try {
+            $response = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getMe");
+            $ok = $response->successful() && ($response->json('ok') ?? false);
+
+            if (!$ok) {
+                return ['ok' => false, 'message' => 'التوكن غير صالح — تأكد من نسخه من @BotFather.'];
+            }
+
+            $bot = $response->json('result') ?? [];
+            $username = $bot['username'] ?? null;
+
+            // حفظ اسم البوت تلقائياً لروابط Deep Link
+            if ($username) {
+                Setting::set(self::SETTING_USERNAME, $username);
+            }
+
+            return [
+                'ok' => true,
+                'message' => 'الاتصال ناجح ✅',
+                'bot' => $bot['first_name'] ?? null,
+                'username' => $username,
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('Telegram getMe failed: ' . $e->getMessage());
+            return ['ok' => false, 'message' => 'تعذّر الاتصال بخوادم تيليجرام — حاول لاحقاً.'];
+        }
+    }
+
+    /** تسجيل الويب هوك مع تيليجرام (ضروري لاستقبال رسائل الربط). */
+    public function registerWebhook(): array
+    {
+        $token = $this->botToken();
+        if (blank($token)) {
+            return ['ok' => false, 'message' => 'أدخل توكن البوت أولاً.'];
+        }
+
+        $secret = Setting::get(self::SETTING_SECRET);
+        if (blank($secret)) {
+            $secret = Str::random(40);
+            Setting::set(self::SETTING_SECRET, $secret);
+        }
+
+        try {
+            $response = Http::timeout(20)->post("https://api.telegram.org/bot{$token}/setWebhook", [
+                'url' => $this->webhookUrl(),
+                'secret_token' => $secret,
+                'allowed_updates' => json_encode(['message']),
+            ]);
+
+            $ok = $response->successful() && ($response->json('ok') ?? false);
+
+            return $ok
+                ? ['ok' => true, 'message' => 'تم تسجيل الويب هوك بنجاح ✅']
+                : [
+                    'ok' => false,
+                    'message' => 'فشل التسجيل: ' . ($response->json('description') ?? 'خطأ غير معروف'),
+                ];
+        } catch (\Throwable $e) {
+            Log::warning('Telegram setWebhook failed: ' . $e->getMessage());
+            return ['ok' => false, 'message' => 'تعذّر الوصول لتيليجرام — حاول لاحقاً.'];
+        }
+    }
+
+    // ===== ربط =====
+
     /**
      * ربط حساب تيليجرام بكود.
      *
@@ -45,17 +167,11 @@ class TelegramService
         ];
     }
 
-    /**
-     * إزالة ربط.
-     */
     public function unlink(int $userId): void
     {
         TelegramLink::where('user_id', $userId)->delete();
     }
 
-    /**
-     * هل المستخدم مرتبط؟
-     */
     public function isLinked(User $user): bool
     {
         return TelegramLink::where('user_id', $user->id)->exists();
@@ -67,7 +183,7 @@ class TelegramService
      */
     public function sendMessage(string $chatId, string $text, ?array $buttons = null): bool
     {
-        $token = config('services.telegram.token');
+        $token = $this->botToken();
 
         if (blank($token)) {
             Log::info('Telegram token not configured — message skipped.', ['chat_id' => $chatId]);
@@ -97,9 +213,6 @@ class TelegramService
         }
     }
 
-    /**
-     * إرسال إشعار لمستخدم مرتبط (إن وُجد).
-     */
     public function notifyUser(User $user, string $text): bool
     {
         $link = TelegramLink::where('user_id', $user->id)->first();
@@ -111,9 +224,6 @@ class TelegramService
         return $this->sendMessage($link->telegram_chat_id, $text);
     }
 
-    /**
-     * محتوى الرد الترحيبي + حالة الربط.
-     */
     public function welcomeText(?User $user): string
     {
         if ($user) {

@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+
+    'telegram' => [
+        // بديل من .env — الأولوية لإعدادات قاعدة البيانات من لوحة الإدارة
+        'token' => env('TELEGRAM_BOT_TOKEN'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+    ],
+
 ];

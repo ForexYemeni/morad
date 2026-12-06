@@ -421,4 +421,174 @@ class TelegramIntegrationTest extends TestCase
         $this->assertFalse($result);
         Http::assertNothingSent();
     }
+
+    // ===== إعدادات الإدارة (توكن من حساب الإدارة) =====
+
+    public function test_admin_can_open_telegram_settings_page(): void
+    {
+        $admin = User::factory()->create([
+            'role_id' => Role::where('slug', 'admin')->first()->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/telegram-settings')
+            ->assertOk()
+            ->assertSee('إعدادات بوت تيليجرام');
+    }
+
+    public function test_student_cannot_open_telegram_settings_page(): void
+    {
+        $this->actingAs($this->student)
+            ->get('/admin/telegram-settings')
+            ->assertForbidden();
+    }
+
+    public function test_admin_saves_bot_token_to_settings(): void
+    {
+        $admin = User::factory()->create([
+            'role_id' => Role::where('slug', 'admin')->first()->id,
+        ]);
+
+        \Livewire\Livewire::actingAs($admin)
+            ->test(\App\Filament\Pages\TelegramSettings::class)
+            ->set('data.bot_token', 'ADMIN_TOKEN_123')
+            ->call('testConnection');
+
+        $this->assertSame(
+            'ADMIN_TOKEN_123',
+            \App\Models\Setting::get(\App\Services\TelegramService::SETTING_TOKEN)
+        );
+    }
+
+    public function test_service_prefers_db_token_over_env(): void
+    {
+        config(['services.telegram.token' => 'ENV_TOKEN']);
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'DB_TOKEN');
+
+        $service = app(\App\Services\TelegramService::class);
+        $this->assertSame('DB_TOKEN', $service->botToken());
+        $this->assertTrue($service->isConfigured());
+    }
+
+    public function test_test_connection_saves_bot_username(): void
+    {
+        config(['services.telegram.token' => null]);
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+
+        Http::fake([
+            'api.telegram.org/*/getMe' => Http::response([
+                'ok' => true,
+                'result' => [
+                    'id' => 1,
+                    'is_bot' => true,
+                    'first_name' => 'Medvion',
+                    'username' => 'MedvionBot',
+                ],
+            ], 200),
+        ]);
+
+        $result = app(\App\Services\TelegramService::class)->testConnection();
+
+        $this->assertTrue($result['ok']);
+        $this->assertSame(
+            'MedvionBot',
+            \App\Models\Setting::get(\App\Services\TelegramService::SETTING_USERNAME)
+        );
+    }
+
+    public function test_register_webhook_calls_set_webhook(): void
+    {
+        config(['app.url' => 'https://example.com']);
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+        \App\Models\Setting::forget(\App\Services\TelegramService::SETTING_SECRET);
+
+        Http::fake([
+            'api.telegram.org/*/setWebhook' => Http::response(['ok' => true], 200),
+        ]);
+
+        $result = app(\App\Services\TelegramService::class)->registerWebhook();
+
+        $this->assertTrue($result['ok']);
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), 'setWebhook')
+                && str_contains($request['url'], 'https://example.com/api/telegram/webhook')
+                && filled($request['secret_token']);
+        });
+        $this->assertNotNull(\App\Models\Setting::get(\App\Services\TelegramService::SETTING_SECRET));
+    }
+
+    public function test_webhook_secret_from_settings_table(): void
+    {
+        config(['services.telegram.webhook_secret' => null]);
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_SECRET, 'db-secret-abc');
+
+        $this->postJson('/api/telegram/webhook', [
+            'message' => ['chat' => ['id' => '1'], 'message_text' => '/start'],
+        ])->assertForbidden();
+
+        $this->withHeader('X-Telegram-Bot-Api-Secret-Token', 'db-secret-abc')
+            ->postJson('/api/telegram/webhook', [
+                'message' => ['chat' => ['id' => '1'], 'message_text' => '/start'],
+            ])
+            ->assertOk();
+    }
+
+    // ===== واجهة الطالب — ربط حقيقي + أيقونة تلجرام =====
+
+    public function test_student_page_shows_telegram_svg_not_airplane(): void
+    {
+        $this->actingAs($this->student)
+            ->get('/student/telegram-link')
+            ->assertOk()
+            ->assertSee('<svg', false)
+            ->assertDontSee('✈️');
+    }
+
+    public function test_student_page_deep_link_when_bot_configured(): void
+    {
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_USERNAME, 'MedvionBot');
+
+        $code = TelegramLinkCode::generateFor($this->student);
+
+        $this->actingAs($this->student)
+            ->get('/student/telegram-link')
+            ->assertOk()
+            ->assertSee('https://t.me/MedvionBot?start=' . $code->code, false)
+            ->assertSee('فتح تيليجرام', false);
+    }
+
+    public function test_student_page_empty_state_when_bot_not_configured(): void
+    {
+        config(['services.telegram.token' => null]);
+        \App\Models\Setting::forget(\App\Services\TelegramService::SETTING_TOKEN);
+
+        $this->actingAs($this->student)
+            ->get('/student/telegram-link')
+            ->assertOk()
+            ->assertSee('البوت غير مُفعَّل بعد', false);
+    }
+
+    public function test_generate_code_builds_deep_link(): void
+    {
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_TOKEN, 'TOK');
+        \App\Models\Setting::set(\App\Services\TelegramService::SETTING_USERNAME, 'MedvionBot');
+
+        \Livewire\Livewire::actingAs($this->student)
+            ->test(\App\Filament\Student\Pages\TelegramLinkPage::class)
+            ->call('generateCode')
+            ->assertSet('linkCode', fn ($v) => $v !== null)
+            ->assertSet('deepLink', fn ($v) => is_string($v) && str_starts_with($v, 'https://t.me/MedvionBot?start='));
+    }
+
+    public function test_generate_code_blocked_when_bot_not_configured(): void
+    {
+        config(['services.telegram.token' => null]);
+        \App\Models\Setting::forget(\App\Services\TelegramService::SETTING_TOKEN);
+
+        \Livewire\Livewire::actingAs($this->student)
+            ->test(\App\Filament\Student\Pages\TelegramLinkPage::class)
+            ->call('generateCode')
+            ->assertSet('linkCode', null);
+    }
 }
