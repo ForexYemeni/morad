@@ -11,7 +11,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * ربط حساب تيليجرام — توليد كود ورابط عميق وإظهار حالة الربط.
+ * ربط حساب تيليجرام — كود + رابط عميق + فحص حقيقي لحالة الربط.
  */
 class TelegramLinkPage extends Page
 {
@@ -37,6 +37,9 @@ class TelegramLinkPage extends Page
 
     public bool $botConfigured = false;
 
+    /** الويب هوك مُفعَّل فعلاً؟ (الرابط لا يُظهر «جاهز» بدون تحقق) */
+    public bool $botReady = false;
+
     public ?string $botUsername = null;
 
     public ?string $deepLink = null;
@@ -47,7 +50,8 @@ class TelegramLinkPage extends Page
         $this->refreshState();
     }
 
-    private function refreshState(): void
+    /** يُستدعى من wire:poll أثناء انتظار الربط. */
+    public function refreshState(): void
     {
         $user = Auth::user();
         $link = TelegramLink::where('user_id', $user->id)->first();
@@ -58,7 +62,9 @@ class TelegramLinkPage extends Page
         $this->botConfigured = $service->isConfigured();
         $this->botUsername = $service->botUsername();
 
-        // كود ساري غير مستخدم؟
+        // جاهزية حقيقية: توكن + ويب هوك سليم (وليس مجرد وجود توكن)
+        $this->botReady = $this->botConfigured && $service->isWebhookHealthy();
+
         $active = TelegramLinkCode::where('user_id', $user->id)
             ->whereNull('used_at')
             ->where('expires_at', '>', now())
@@ -72,24 +78,36 @@ class TelegramLinkPage extends Page
 
     public function generateCode(): void
     {
-        if (!app(TelegramService::class)->isConfigured()) {
+        $service = app(TelegramService::class);
+
+        if (!$service->isConfigured()) {
             Notification::make()
-                ->title('البوت غير مُفعَّل')
+                ->title('البوت غير مُعد')
                 ->body('تتم إعدادات البوت من حساب الإدارة — عُد لاحقاً.')
                 ->warning()
                 ->send();
             return;
         }
 
+        // تحذير إن الويب هوك غير مُفعَّل — الربط لن يصل فعلياً
+        if (!$service->isWebhookHealthy()) {
+            Notification::make()
+                ->title('الربط غير مُفعَّل بعد')
+                ->body('التوكن محفوظ لكن الويب هوك غير مُسجَّل — تواصل مع الإدارة لتفعيل «تفعيل كامل».')
+                ->warning()
+                ->send();
+            // نسمح بتوليد الكود رغم ذلك للمتابعة عند التفعيل
+        }
+
         $code = TelegramLinkCode::generateFor(Auth::user());
         $this->linkCode = $code->code;
         $this->codeExpiresAt = $code->expires_at->format('H:i');
-        $this->deepLink = app(TelegramService::class)->deepLink($code->code);
+        $this->deepLink = $service->deepLink($code->code);
 
         Notification::make()
             ->title('تم توليد الكود')
             ->body($this->deepLink
-                ? 'اضغط «فتح تيليجرام» لإرسال الكود تلقائياً.'
+                ? 'اضغط «فتح تيليجرام» ثم Start — سيصلك رد البوت تلقائياً.'
                 : "أرسل الكود {$code->code} للبوت خلال 15 دقيقة.")
             ->success()
             ->send();

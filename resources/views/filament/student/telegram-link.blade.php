@@ -1,5 +1,6 @@
 <x-filament-panels::page>
-    <div class="mx-auto max-w-2xl">
+    <div class="mx-auto max-w-2xl"
+         @if ($linkCode && ! $isLinked) wire:poll.3s="refreshState" @endif>
         {{-- حالة الربط --}}
         <div class="rounded-2xl border {{ $isLinked ? 'border-emerald-300 bg-emerald-50/70' : 'border-sky-300/70 bg-sky-50/60' }}
                 p-6 shadow-sm">
@@ -13,13 +14,25 @@
                     </span>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-800">
-                            {{ $isLinked ? 'حسابك مرتبط ✓' : 'اربط حسابك ببوت تيليجرام' }}
+                            @if ($isLinked)
+                                حسابك مرتبط ✓
+                            @elseif ($botReady)
+                                اربط حسابك ببوت تيليجرام
+                            @elseif ($botConfigured)
+                                البوت قيد الإعداد
+                            @else
+                                ربط حساب تيليجرام
+                            @endif
                         </h3>
                         <p class="text-sm text-slate-500">
                             @if ($isLinked)
                                 {{ $linkedUsername ? '@' . $linkedUsername : 'مرتبط حالياً' }} — ستصلك إشعارات الدورات والاختبارات.
+                            @elseif ($botReady)
+                                افتح البوت بنقرة واحدة — سيرد عليك البوت فوراً بتأكيد الربط.
+                            @elseif ($botConfigured)
+                                التوكن محفوظ لكن الويب هوك غير مُفعَّل — اتصل بالإدارة.
                             @else
-                                افتح البوت بنقرة واحدة وراسل الكود لتفعيل الإشعارات السريعة.
+                                سيتم تفعيل البوت من الإدارة قريباً.
                             @endif
                         </p>
                     </div>
@@ -35,21 +48,27 @@
 
         @unless ($isLinked)
             @if (! $botConfigured)
-                {{-- البوت غير مُعدّ بعد --}}
                 <div class="mt-6 rounded-2xl border border-amber-300 bg-amber-50/80 p-6 text-center shadow-sm">
                     <p class="font-bold text-amber-800">البوت غير مُفعَّل بعد</p>
                     <p class="mt-1 text-sm text-amber-700">
                         تتم إعدادات البوت من حساب الإدارة — عُد لاحقاً لتفعيل الربط.
                     </p>
                 </div>
+            @elseif (! $botReady)
+                <div class="mt-6 rounded-2xl border border-rose-300 bg-rose-50/80 p-6 text-center shadow-sm">
+                    <p class="font-bold text-rose-800">الربط غير جاهز فنياً</p>
+                    <p class="mt-1 text-sm text-rose-700">
+                        التوكن محفوظ لكن الويب هوك غير مُسجَّل لدى تيليجرام —
+                        لن تستطيع أنت أو الطلاب الربط حتى تُفعَّل من الإدارة.
+                    </p>
+                </div>
             @else
-                {{-- توليد الكود + ربط عميق --}}
                 <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                     <h4 class="font-bold text-slate-700">طريقة الربط (بنقرة واحدة):</h4>
                     <ol class="mt-3 list-decimal space-y-2 pr-5 text-sm text-slate-600">
-                        <li>اضغط زر «فتح تيليجرام» بالأسفل (سيفتح البوت مباشرة)</li>
-                        <li>اضغط «Start» في البوت — يصل الكود تلقائياً</li>
-                        <li>أو انسخ الكود وأرسله يدوياً خلال 15 دقيقة</li>
+                        <li>اضغط زر «فتح تيليجرام» بالأسفل</li>
+                        <li>اضغط <b>Start</b> في البوت — يصل الكود تلقائياً</li>
+                        <li>البوت يرد بتأكيد الربط — تتحدث الصفحة تلقائياً ✓</li>
                     </ol>
 
                     @if ($linkCode)
@@ -59,7 +78,7 @@
                                 {{ $linkCode }}
                             </div>
                             <div class="mt-2 text-xs text-slate-400">
-                                ينتهي عند {{ $codeExpiresAt }}
+                                ينتهي عند {{ $codeExpiresAt }} — الصفحة تتحدث تلقائياً
                             </div>
                         </div>
                     @endif
@@ -91,6 +110,13 @@
                             {{ $linkCode ? 'توليد كود جديد' : 'توليد كود الربط' }}
                         </x-filament::button>
                     </div>
+
+                    @if ($linkCode)
+                        <div class="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
+                            <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
+                            بانتظار الربط من تيليجرام…
+                        </div>
+                    @endif
                 </div>
             @endif
         @endunless

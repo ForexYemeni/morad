@@ -15,7 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * إعدادات بوت تيليجرام — إدخال التوكن من الإدارة + فحص وتسجيل الويب هوك.
+ * إعدادات بوت تيليجرام — تفعيل كامل بضغطة واحدة + حالة حقيقية من تيليجرام.
  */
 class TelegramSettings extends Page
 {
@@ -41,6 +41,19 @@ class TelegramSettings extends Page
 
     public int $linkedCount = 0;
 
+    /** تقرير حقيقي من تيليجرام */
+    public array $status = [
+        'token_ok' => false,
+        'bot_name' => null,
+        'username' => null,
+        'webhook' => ['ok' => false, 'url' => null, 'pending' => 0, 'last_error' => null, 'has_error' => false, 'message' => '—'],
+        'webhook_url_expected' => '',
+        'webhook_url_matches' => false,
+        'webhook_healthy' => false,
+        'linked_count' => 0,
+        'ready' => false,
+    ];
+
     public function mount(): void
     {
         abort_unless(auth()->user()?->isAdmin(), 403);
@@ -58,8 +71,17 @@ class TelegramSettings extends Page
         $service = app(TelegramService::class);
         $this->isConfigured = $service->isConfigured();
         $this->botUsername = $service->botUsername();
-        $this->webhookUrl = $this->isConfigured ? $service->webhookUrl() : null;
+        $this->webhookUrl = $this->isConfigured ? $service->siteBaseUrl() . '/api/telegram/webhook' : null;
         $this->linkedCount = TelegramLink::count();
+
+        // جلب حالة حقيقية من تيليجرام (getMe + getWebhookInfo)
+        if ($this->isConfigured) {
+            $this->status = $service->fullStatus();
+            if (!empty($this->status['username'])) {
+                $this->botUsername = $this->status['username'];
+                $this->data['bot_username'] = $this->status['username'];
+            }
+        }
     }
 
     public function form(Schema $schema): Schema
@@ -68,7 +90,7 @@ class TelegramSettings extends Page
             ->statePath('data')
             ->components([
                 Section::make('بيانات البوت')
-                    ->description('احصل على التوكن من @BotFather في تيليجرام ثم الصقه هنا.')
+                    ->description('الصق التوكن من @BotFather — أو اضغط «تفعيل كامل» بعد لصقه.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('bot_token')
@@ -87,7 +109,7 @@ class TelegramSettings extends Page
                                     $this->refreshStatus();
                                     Notification::make()
                                         ->title('تم حفظ التوكن')
-                                        ->body('اضغط «فحص الاتصال» للتحقق ثم «تسجيل الويب هوك».')
+                                        ->body('اضغط «تفعيل كامل» للتحقق وتسجيل الويب هوك.')
                                         ->success()
                                         ->send();
                                 }
@@ -96,7 +118,7 @@ class TelegramSettings extends Page
                         TextInput::make('bot_username')
                             ->label('اسم البوت (Username)')
                             ->placeholder('MedvionBot')
-                            ->helperText('يُملأ تلقائياً بعد فحص الاتصال — يُستخدم لروابط الربط السريع')
+                            ->helperText('يُملأ تلقائياً من تيليجرام — يُستخدم لروابط الربط')
                             ->live(onBlur: true)
                             ->afterStateUpdated(function ($state) {
                                 Setting::set(TelegramService::SETTING_USERNAME, $state ?: null);
@@ -104,44 +126,96 @@ class TelegramSettings extends Page
                             }),
                     ]),
 
-                Section::make('حالة التشغيل')
+                Section::make('حالة حقيقية من تيليجرام')
                     ->schema([
-                        Placeholder::make('status')
-                            ->label('حالة الاتصال')
+                        Placeholder::make('ready')
+                            ->label('جاهزية الربط')
                             ->content(function (): string {
                                 if (!$this->isConfigured) {
                                     return '⚠️ لم يتم إعداد التوكن بعد';
                                 }
-                                $secret = Setting::get(TelegramService::SETTING_SECRET);
-                                $hook = filled($secret) ? '✅ مُسجَّل' : '❌ غير مُسجَّل';
-                                return "التوكن محفوظ · الويب هوك: {$hook} · حسابات مرتبطة: {$this->linkedCount}";
+                                if (!($this->status['token_ok'] ?? false)) {
+                                    return '❌ التوكن غير صالح — راجع @BotFather';
+                                }
+                                if (!($this->status['webhook_healthy'] ?? false)) {
+                                    $err = $this->status['webhook']['last_error'] ?? null;
+                                    $url = $this->status['webhook']['url'] ?? null;
+                                    $msg = '⚠️ الويب هوك غير مُفعَّل — اضغط «تفعيل كامل»';
+                                    if ($url) {
+                                        $msg .= ' (المسجَّل: ' . $url . ')';
+                                    }
+                                    if ($err) {
+                                        $msg .= ' — آخر خطأ: ' . $err;
+                                    }
+                                    return $msg;
+                                }
+                                return '✅ جاهز — التوكن يعمل والويب هوك مُفعَّل على ' . ($this->status['webhook_url_expected'] ?? '');
                             }),
 
-                        Placeholder::make('webhook')
-                            ->label('رابط الويب هوك')
-                            ->content(fn (): string => $this->webhookUrl ?? '—'),
+                        Placeholder::make('details')
+                            ->label('التفاصيل')
+                            ->content(function (): string {
+                                if (!$this->isConfigured) {
+                                    return '—';
+                                }
+                                $wh = $this->status['webhook'] ?? [];
+                                $lines = [];
+                                $lines[] = 'البوت: ' . ($this->status['bot_name'] ?? '—')
+                                    . ($this->botUsername ? ' (@' . $this->botUsername . ')' : '');
+                                $lines[] = 'الويب هوك: ' . ($wh['message'] ?? '—');
+                                if (!empty($wh['url'])) {
+                                    $lines[] = 'الرابط المسجَّل: ' . $wh['url'];
+                                }
+                                $lines[] = 'الرابط المطلوب: ' . ($this->status['webhook_url_expected'] ?? '—');
+                                if (!empty($wh['last_error'])) {
+                                    $lines[] = '⚠️ آخر خطأ من تيليجرام: ' . $wh['last_error'];
+                                }
+                                if (!empty($wh['pending'])) {
+                                    $lines[] = 'رسائل معلّقة: ' . $wh['pending'];
+                                }
+                                $lines[] = 'حسابات مرتبطة: ' . ($this->status['linked_count'] ?? $this->linkedCount);
+
+                                return implode("\n", $lines);
+                            }),
                     ]),
             ]);
     }
 
-    /** فحص الاتصال بالبوت (getMe). */
+    /** تفعيل كامل: getMe + setWebhook + تحقق لحظي. */
+    public function activate(): void
+    {
+        $this->persistTokenField();
+
+        $result = app(TelegramService::class)->activate();
+        $this->refreshStatus();
+
+        if ($result['ok']) {
+            Notification::make()
+                ->title('البوت مُفعَّل ✅')
+                ->body($result['message'])
+                ->success()
+                ->send();
+            return;
+        }
+
+        Notification::make()
+            ->title('فشل التفعيل')
+            ->body($result['message'])
+            ->danger()
+            ->send();
+    }
+
     public function testConnection(): void
     {
         $this->persistTokenField();
 
         $result = app(TelegramService::class)->testConnection();
+        $this->refreshStatus();
 
         if ($result['ok']) {
-            $username = $result['username'] ?? null;
-            if ($username) {
-                $this->botUsername = $username;
-                $this->data['bot_username'] = $username;
-                $this->data['bot_token'] = '';
-            }
-            $this->refreshStatus();
             Notification::make()
                 ->title('الاتصال ناجح ✅')
-                ->body(($result['bot'] ?? 'البوت') . ($username ? " (@{$username})" : ''))
+                ->body(($result['bot'] ?? 'البوت') . ($result['username'] ? " (@{$result['username']})" : ''))
                 ->success()
                 ->send();
             return;
@@ -154,7 +228,6 @@ class TelegramSettings extends Page
             ->send();
     }
 
-    /** تسجيل الويب هوك مع تيليجرام. */
     public function registerWebhook(): void
     {
         $this->persistTokenField();
@@ -176,6 +249,13 @@ class TelegramSettings extends Page
             ->body($result['message'])
             ->{$result['ok'] ? 'success' : 'danger'}()
             ->send();
+    }
+
+    /** إعادة جلب الحالة من تيليجرام. */
+    public function refresh(): void
+    {
+        $this->refreshStatus();
+        Notification::make()->title('تم تحديث الحالة')->success()->send();
     }
 
     private function persistTokenField(): void

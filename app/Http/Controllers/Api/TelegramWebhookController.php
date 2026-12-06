@@ -34,6 +34,13 @@ class TelegramWebhookController extends Controller
         $update = $request->all();
         $message = $update['message'] ?? null;
 
+        // تسجيل كل تحديث يصل فعلياً من تيليجرام (تشخيص)
+        Log::info('Telegram webhook update received', [
+            'has_message' => (bool) $message,
+            'chat_id' => $message['chat']['id'] ?? null,
+            'text' => isset($message['message_text']) ? mb_substr((string) $message['message_text'], 0, 50) : null,
+        ]);
+
         if (!$message) {
             return response()->json(['ok' => true]); // عزل/تعديلات أخرى تُتجاهل
         }
