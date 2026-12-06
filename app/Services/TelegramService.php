@@ -430,8 +430,11 @@ class TelegramService
     }
 
     /**
-     * اختبار ذاتي حقيقي: نرسل طلباً لرابط الويب هوك الخاص بنا
-     * للتأكد أن الموقع يستقبل رسائل تيليجرام فعلاً (وليس مسجَّلاً فقط).
+     * اختبار ذاتي حقيقي للويب هوك.
+     *
+     * على الاستضافة (Render + php artisan serve بخيط واحد) الطلب للرابط العام
+     * من داخل الطلب نفسه يسبب deadlock (cURL error 28) — لذلك نضرب
+     * 127.0.0.1:$PORT أولاً (مع عمال متعددين) ثم نرجع للرابط العام كخطة ب.
      */
     public function selfTestWebhook(): array
     {
@@ -441,48 +444,63 @@ class TelegramService
 
         $url = $this->webhookUrl();
         $secret = $this->webhookSecret();
+        $headers = filled($secret) ? ['X-Telegram-Bot-Api-Secret-Token' => $secret] : [];
+        $payload = ['update_id' => -1, 'test' => 1];
 
-        try {
-            $pending = Http::timeout(12)
-                ->withHeaders(filled($secret) ? ['X-Telegram-Bot-Api-Secret-Token' => $secret] : [])
-                ->post($url, ['update_id' => -1, 'test' => 1]);
-
-            $status = $pending->status();
-
-            if ($status === 403) {
-                return [
-                    'ok' => false,
-                    'message' => 'الموقع رفض الويب هوك (403) — تحقق من السر (secret) ثم اضغط «تفعيل كامل» مجدداً.',
-                ];
-            }
-
-            if ($status !== 200) {
-                return [
-                    'ok' => false,
-                    'message' => "الموقع ردّ بالحالة {$status} على رابط الويب هوك — راجع سجلات laravel.log.",
-                ];
-            }
-
-            $body = $pending->json();
-            if (is_array($body) && ($body['ok'] ?? false) === true) {
-                return [
-                    'ok' => true,
-                    'message' => 'الموقع يستقبل رسائل تيليجرام فعلاً ✅ — جرّب إرسال /start للبوت الآن.',
-                    'url' => $url,
-                ];
-            }
-
-            return [
-                'ok' => false,
-                'message' => 'الموقع ردّ 200 لكن بدون تأكيد داخلي — راجع سجلات laravel.log.',
-            ];
-        } catch (\Throwable $e) {
-            Log::warning('Telegram webhook self-test failed: ' . $e->getMessage());
-            return [
-                'ok' => false,
-                'message' => 'تعذّر الوصول لرابط الويب هوك: ' . $e->getMessage(),
-            ];
+        // قائمة الأهداف: محلي أولاً خارج وضع الاختبارات (Http::fake يغطي الرابط العام)
+        $targets = [];
+        if (! app()->runningUnitTests()) {
+            $port = (int) (env('PORT') ?: 10000);
+            $targets[] = "http://127.0.0.1:{$port}/api/telegram/webhook";
         }
+        $targets[] = $url;
+
+        $lastError = null;
+
+        foreach (array_values(array_unique($targets)) as $target) {
+            try {
+                $pending = Http::timeout(8)
+                    ->withHeaders($headers)
+                    ->post($target, $payload);
+
+                $status = $pending->status();
+
+                if ($status === 403) {
+                    return [
+                        'ok' => false,
+                        'message' => 'الموقع رفض الويب هوك (403) — تحقق من السر (secret) ثم اضغط «تفعيل كامل» مجدداً.',
+                    ];
+                }
+
+                if ($status !== 200) {
+                    $lastError = "HTTP {$status} عبر {$target}";
+                    continue;
+                }
+
+                $body = $pending->json();
+                if (is_array($body) && ($body['ok'] ?? false) === true) {
+                    return [
+                        'ok' => true,
+                        'message' => 'الموقع يستقبل رسائل تيليجرام فعلاً ✅ — جرّب إرسال /start للبوت الآن.',
+                        'url' => $url,
+                        'via' => $target,
+                    ];
+                }
+
+                $lastError = "ردّ 200 بدون تأكيد عبر {$target}";
+            } catch (\Throwable $e) {
+                Log::warning('Telegram webhook self-test failed', [
+                    'target' => $target,
+                    'error' => $e->getMessage(),
+                ]);
+                $lastError = $e->getMessage();
+            }
+        }
+
+        return [
+            'ok' => false,
+            'message' => 'تعذّر الوصول لرابط الويب هوك: ' . ($lastError ?? 'خطأ غير معروف'),
+        ];
     }
 
     public function welcomeText(?User $user): string

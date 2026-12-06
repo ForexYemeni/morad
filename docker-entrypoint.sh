@@ -77,5 +77,8 @@ php artisan view:cache || true
 php artisan storage:link || true
 
 PORT="${PORT:-10000}"
-echo "==> تشغيل الخادم على المنفذ ${PORT}..."
+# عمال متعددون: php -S بخيط واحد يعطل الويب هوك أثناء أي طلب (Livewire poll)
+# ويسبّب deadlock للاختبار الذاتي (cURL 28)
+export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-8}"
+echo "==> تشغيل الخادم على المنفذ ${PORT} (workers=${PHP_CLI_SERVER_WORKERS})..."
 exec php artisan serve --host=0.0.0.0 --port="${PORT}"
