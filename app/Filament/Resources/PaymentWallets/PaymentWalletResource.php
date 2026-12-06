@@ -48,7 +48,7 @@ class PaymentWalletResource extends Resource
                             ->label('رقم المحفظة / الحساب')
                             ->required()
                             ->maxLength(50)
-                            ->dir('ltr'),
+                            ->extraInputAttributes(['dir' => 'ltr']),
 
                         TextInput::make('provider')
                             ->label('المزود')

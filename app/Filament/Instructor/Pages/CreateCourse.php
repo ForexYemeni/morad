@@ -57,16 +57,24 @@ class CreateCourse extends Page
 
                         Select::make('specialty_id')
                             ->label('التخصص')
-                            ->options(fn () => Specialty::where('status', 'active')->pluck('name', 'id'))
+                            ->options(fn () => Specialty::where('status', 'active')
+                                ->pluck('name', 'id')
+                                ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
+                                ->all())
                             ->required()
                             ->searchable()
-                            ->preload(),
+                            ->preload()
+                            ->live(onBlur: true),
 
                         Select::make('level_id')
                             ->label('المستوى')
-                            ->options(fn () => CourseLevel::orderBy('position')->pluck('name', 'id'))
+                            ->options(fn () => CourseLevel::orderBy('position')
+                                ->pluck('name', 'id')
+                                ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
+                                ->all())
                             ->required()
-                            ->preload(),
+                            ->preload()
+                            ->live(onBlur: true),
 
                         TextInput::make('hours')
                             ->label('عدد الساعات')
@@ -84,7 +92,9 @@ class CreateCourse extends Page
                             ->default(CourseType::Free->value)
                             ->required()
                             ->native(false)
-                            ->live(),
+                            ->live()
+                            ->afterStateUpdated(fn () => $this->resetErrorBag(['data.specialty_id', 'data.level_id', 'data.type'])),
+
 
                         TextInput::make('price')
                             ->label('الرسوم')

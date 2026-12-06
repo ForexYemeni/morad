@@ -1,5 +1,50 @@
 <x-filament-panels::page>
-    @if ($course)
+    @unless ($course)
+        {{-- قسم الدفعات بدون دورة محددة — اختر دورة مدفوعة --}}
+        <div class="mx-auto max-w-3xl">
+            <div class="mb-5 rounded-2xl border border-blue-200/60 bg-gradient-to-b from-blue-50/70 to-white p-5 shadow-sm">
+                <h2 class="text-lg font-extrabold text-slate-800">اختر دورة مدفوعة للدفع</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    اختر الدورة التي تريد الالتحاق بها، ثم حوّل المبلغ وأرفق الإيصال.
+                </p>
+            </div>
+
+            @if (empty($payableCourses))
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
+                    <h3 class="font-extrabold text-amber-900">لا توجد دورات مدفوعة متاحة حالياً</h3>
+                    <p class="mt-1 text-sm text-amber-800">
+                        تصفّح الدورات المتاحة — الدورات المجانية التحق بها مباشرة بدون دفع.
+                    </p>
+                    <a href="/student/available-courses"
+                       class="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5
+                              font-bold text-white shadow hover:bg-blue-700">
+                        تصفّح الدورات المتاحة
+                    </a>
+                </div>
+            @else
+                <div class="grid gap-4 sm:grid-cols-2">
+                    @foreach ($payableCourses as $pc)
+                        <a href="/student/pay-course?courseId={{ $pc['id'] }}"
+                           class="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm
+                                  transition hover:border-blue-400 hover:shadow-md">
+                            <div class="text-xs font-bold text-blue-600">دورة مدفوعة</div>
+                            <h3 class="mt-1 font-extrabold text-slate-800 group-hover:text-blue-700">
+                                {{ $pc['title'] }}
+                            </h3>
+                            <div class="mt-3 flex items-center justify-between">
+                                <b class="text-lg text-blue-700" dir="ltr">
+                                    {{ number_format((float) $pc['price'], 0) }} ر.ي
+                                </b>
+                                <span class="rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-bold text-blue-700">
+                                    💳 الدفع
+                                </span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    @else
         <div class="mb-6 rounded-2xl border border-blue-200/60 bg-gradient-to-r from-blue-50 via-white to-teal-50 p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>

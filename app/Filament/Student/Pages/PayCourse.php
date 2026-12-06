@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 /**
- * صفحة دفع دورة مدفوعة — اختيار محفظة + رفع إيصال.
+ * صفحة دفع دورة مدفوعة — بدون courseId تعرض قائمة الدورات المتاحة للدفع.
  */
 class PayCourse extends Page
 {
@@ -39,12 +39,28 @@ class PayCourse extends Page
 
     public ?array $data = [];
 
+    /** دورات مدفوعة متاحة للدفع (عند فتح الصفحة بدون courseId) */
+    public array $payableCourses = [];
+
     public function mount(): void
     {
         abort_unless(auth()->user()?->isStudent(), 403);
 
         $courseId = (int) request()->query('courseId', 0);
-        abort_if($courseId <= 0, 404, 'الدورة غير موجودة.');
+
+        if ($courseId <= 0) {
+            // قسم «الدفعات» من القائمة — بدون دورة محددة: نعرض المتاح للدفع
+            $this->course = null;
+            $this->existingPayment = null;
+            $this->payableCourses = Course::where('status', 'published')
+                ->where('type', 'paid')
+                ->where('price', '>', 0)
+                ->orderBy('title')
+                ->get(['id', 'title', 'price', 'slug'])
+                ->toArray();
+
+            return;
+        }
 
         $this->course = Course::where('status', 'published')->findOrFail($courseId);
         abort_unless($this->course->requiresPayment(), 403, 'هذه الدورة مجانية.');
@@ -52,6 +68,8 @@ class PayCourse extends Page
         $this->existingPayment = Payment::where('user_id', Auth::id())
             ->where('course_id', $this->course->id)
             ->first();
+
+        $this->payableCourses = [];
     }
 
     /** المحافظ النشطة للدفع */
@@ -107,6 +125,11 @@ class PayCourse extends Page
         $user = Auth::user();
         abort_unless($user?->isStudent(), 403);
 
+        if (! $this->course) {
+            Notification::make()->title('اختر دورة للدفع أولاً')->warning()->send();
+            return;
+        }
+
         $data = $this->form->getState();
 
         $wallet = PaymentWallet::active()->find($data['wallet_id'] ?? null);
@@ -123,7 +146,6 @@ class PayCourse extends Page
             return;
         }
 
-        // FileUpload يعيد مساراً مؤقتاً — نحوله إلى UploadedFile
         $uploaded = $this->temporaryUploadedFile($receiptFile);
         if (! $uploaded) {
             Notification::make()->title('ملف الإيصال غير صالح')->danger()->send();
@@ -161,10 +183,8 @@ class PayCourse extends Page
         redirect()->to('/student/my-enrollments');
     }
 
-    /** تحويل مسار الرفع المؤقت إلى UploadedFile */
     private function temporaryUploadedFile(string $path)
     {
-        // FileUpload يخزّن كـ Livewire TemporaryUploadedFile أو مساراً في storage
         if (class_exists(\Livewire\Features\SupportFileUploads\TemporaryUploadedFile::class)) {
             try {
                 return \Livewire\Features\SupportFileUploads\TemporaryUploadedFile::createFromLivewire($path);
@@ -173,7 +193,6 @@ class PayCourse extends Page
             }
         }
 
-        // بديل: مسار مطلق داخل storage المؤقت
         $full = storage_path('app/'.ltrim($path, '/'));
         if (is_file($full)) {
             return new \Illuminate\Http\UploadedFile($full, 'receipt.jpg', null, null, true);

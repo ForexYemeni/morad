@@ -438,6 +438,91 @@ class PaymentAndInstructorTest extends TestCase
             ->assertSee('محافظ الدفع');
     }
 
+    public function test_admin_can_open_create_wallet_form(): void
+    {
+        // Regression: TextInput::dir() caused 500 — must use extraInputAttributes
+        $this->actingAs($this->admin)
+            ->get('/admin/payment-wallets/create')
+            ->assertOk()
+            ->assertSee('رقم المحفظة');
+    }
+
+    public function test_admin_can_edit_wallet_form(): void
+    {
+        $wallet = \App\Models\PaymentWallet::create([
+            'name' => 'محفظة',
+            'number' => '777123456',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get('/admin/payment-wallets/'.$wallet->id.'/edit')
+            ->assertOk()
+            ->assertSee('777123456');
+    }
+
+    public function test_student_payments_nav_without_course_shows_picker(): void
+    {
+        // Regression: /student/pay-course without courseId returned 404
+        $this->actingAs($this->student)
+            ->get('/student/pay-course')
+            ->assertOk()
+            ->assertSee('اختر دورة مدفوعة');
+    }
+
+    public function test_student_payments_picker_lists_paid_courses(): void
+    {
+        $course = $this->makePaidCourse();
+
+        $this->actingAs($this->student)
+            ->get('/student/pay-course')
+            ->assertOk()
+            ->assertSee($course->title)
+            ->assertSee('courseId='.$course->id, false);
+    }
+
+    public function test_student_payments_picker_empty_state(): void
+    {
+        $this->actingAs($this->student)
+            ->get('/student/pay-course')
+            ->assertOk()
+            ->assertSee('لا توجد دورات مدفوعة');
+    }
+
+    public function test_create_course_validation_messages_in_arabic(): void
+    {
+        Livewire::actingAs($this->instructor)
+            ->test(\App\Filament\Instructor\Pages\CreateCourse::class)
+            ->set('data.title', 'دورة')
+            ->call('createCourse')
+            ->assertHasErrors(['data.specialty_id'])
+            ->assertSee('حقل التخصص مطلوب', false);
+    }
+
+    public function test_create_course_selects_sync_with_live_state(): void
+    {
+        // Regression: selects showed labels but validation failed (state not synced)
+        $component = Livewire::actingAs($this->instructor)
+            ->test(\App\Filament\Instructor\Pages\CreateCourse::class);
+
+        $component->set('data.title', 'تاريخ التمريض');
+        $component->set('data.specialty_id', (string) $this->specialty->id);
+        $component->set('data.level_id', (string) $this->level->id);
+        $component->set('data.hours', 15);
+        $component->set('data.type', 'paid');
+        $component->set('data.price', 5000);
+        $component->set('data.short_description', 'وصف مختصر');
+        $component->set('data.detailed_description', 'وصف تفصيلي كامل');
+
+        $data = $component->get('data');
+        $this->assertNotEmpty($data['specialty_id']);
+        $this->assertNotEmpty($data['type']);
+
+        $component->call('createCourse')->assertHasNoErrors();
+
+        $this->assertNotNull(Course::where('title', 'تاريخ التمريض')->first());
+    }
+
     public function test_receipt_download_permissions(): void
     {
         Storage::fake('local');
