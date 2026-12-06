@@ -545,6 +545,39 @@ class PaymentAndInstructorTest extends TestCase
         $this->assertSame((string) $wallet->id, (string) $data['wallet_id']);
     }
 
+    public function test_create_course_markdown_state_key_exists_after_mount(): void
+    {
+        // Regression: EasyMDE showed text but required failed — $entangle never bound
+        // because mount() did not fill() so data.detailed_description was undefined.
+        $component = Livewire::actingAs($this->instructor)
+            ->test(\App\Filament\Instructor\Pages\CreateCourse::class);
+
+        $data = $component->get('data');
+        $this->assertArrayHasKey(
+            'detailed_description',
+            $data,
+            'detailed_description key must exist after mount so MarkdownEditor $entangle can bind'
+        );
+        $this->assertArrayHasKey('short_description', $data);
+        $this->assertArrayHasKey('title', $data);
+
+        $html = $this->actingAs($this->instructor)
+            ->get('/instructor/create-course')
+            ->getContent();
+
+        $this->assertStringContainsString(
+            'data.detailed_description',
+            $html,
+            'Rendered page must reference detailed_description for the markdown entangle binding'
+        );
+        // Plain ->live() yields $entangle(path, true) so EasyMDE changes push to Livewire
+        $this->assertStringContainsString(
+            "$" . "entangle('data.detailed_description', true)",
+            $html,
+            'detailed_description must use live entangle (second arg true) so browser content reaches Livewire'
+        );
+    }
+
     public function test_create_course_selects_sync_with_live_state(): void
     {
         // Regression: selects showed labels but validation failed (state not synced)

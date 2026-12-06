@@ -39,6 +39,11 @@ class CreateCourse extends Page
     {
         abort_unless(auth()->user()?->isInstructor(), 403);
         Gate::authorize('create', Course::class);
+
+        // Initialize every state path before Alpine binds $entangle.
+        // Without this, data.detailed_description is undefined and MarkdownEditor
+        // never syncs EasyMDE content → required validation always fails in the browser.
+        $this->form->fill();
     }
 
     public function form(Schema $schema): Schema
@@ -116,6 +121,8 @@ class CreateCourse extends Page
                         MarkdownEditor::make('detailed_description')
                             ->label('وصف تفصيلي')
                             ->required()
+                            ->default('')
+                            ->live()
                             ->columnSpanFull(),
                     ]),
             ]);

@@ -86,6 +86,8 @@ class CourseForm
                         MarkdownEditor::make('detailed_description')
                             ->label('وصف تفصيلي')
                             ->required()
+                            ->default('')
+                            ->live()
                             ->columnSpanFull(),
                     ]),
 
